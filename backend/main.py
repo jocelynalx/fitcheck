@@ -1,0 +1,23 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from auth_router import router as auth_router
+from config import settings
+
+app = FastAPI(title="FitCheck API")
+
+# Allow the frontend origin to call the API with credentials (cookies).
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_url],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth_router)
+
+
+@app.get("/")
+def health():
+    return {"status": "ok", "service": "fitcheck-api"}
