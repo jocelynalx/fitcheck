@@ -33,7 +33,7 @@ function Hero() {
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3.5 py-1.5 text-xs font-medium uppercase tracking-[0.16em] text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-clay" />
-            AI-powered virtual try-on
+            Virtual try on, powered by AI
           </span>
 
           <h1 className="mt-6 font-display text-[2.75rem] leading-[1.05] tracking-tight text-ink sm:text-6xl">
@@ -43,7 +43,7 @@ function Hero() {
 
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
             FitCheck lets you upload a photo of yourself and any clothing item,
-            then generates a realistic preview of the outfit on you — so online
+            then generates a realistic preview of the outfit on you, so online
             shopping finally comes with a fitting room.
           </p>
 
@@ -52,7 +52,7 @@ function Hero() {
               href="/signup"
               className="inline-flex items-center justify-center rounded-full bg-ink px-7 py-3.5 text-sm font-medium text-ivory transition-colors hover:bg-clay"
             >
-              Start trying on — free
+              Start trying on for free
             </Link>
             <a
               href="#how"
@@ -77,61 +77,90 @@ function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-md">
       {/* Main editorial frame */}
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-line bg-gradient-to-b from-clay-soft to-paper shadow-[0_40px_80px_-50px_rgba(27,26,23,0.5)]">
-        <div className="absolute left-6 top-6 text-xs uppercase tracking-[0.2em] text-ink/40">
-          FitCheck — Look 01
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-line bg-gradient-to-br from-clay-soft via-paper to-ivory shadow-[0_40px_80px_-50px_rgba(27,26,23,0.5)]">
+        {/* soft radial glow */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-12 -top-12 h-60 w-60 rounded-full bg-clay/20 blur-2xl"
+        />
+
+        {/* top label */}
+        <div className="absolute left-6 top-6 z-10 inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink/50">
+          <span className="h-1.5 w-1.5 rounded-full bg-clay" />
+          Your fitting room
         </div>
 
-        {/* line-art figure */}
+        {/* elegant outfit silhouette */}
         <svg
-          viewBox="0 0 200 280"
+          viewBox="0 0 240 320"
           fill="none"
-          className="absolute inset-0 m-auto h-[78%] w-auto text-ink/55"
+          className="absolute inset-x-0 bottom-0 mx-auto h-[84%] w-auto"
           aria-hidden
         >
-          <circle cx="100" cy="46" r="20" stroke="currentColor" strokeWidth="2" />
+          <defs>
+            <linearGradient id="fcGown" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#b56a4a" />
+              <stop offset="1" stopColor="#8f4a30" />
+            </linearGradient>
+          </defs>
+
+          {/* soft drop shadow of the figure */}
           <path
-            d="M100 66v16"
-            stroke="currentColor"
-            strokeWidth="2"
+            d="M120 66C102 68 94 78 90 94C86 118 84 134 88 152C82 200 74 250 68 298Q120 318 172 298C166 250 158 200 152 152C156 134 154 118 150 94C146 78 138 68 120 66Z"
+            fill="#1b1a17"
+            opacity="0.06"
+            transform="translate(7 8)"
+          />
+
+          {/* head */}
+          <circle cx="120" cy="44" r="21" fill="#a85c3e" />
+
+          {/* gown / outfit, with a gentle waist */}
+          <path
+            d="M120 66C102 68 94 78 90 94C86 118 84 134 88 152C82 200 74 250 68 298Q120 318 172 298C166 250 158 200 152 152C156 134 154 118 150 94C146 78 138 68 120 66Z"
+            fill="url(#fcGown)"
+          />
+
+          {/* shoulder highlight */}
+          <path
+            d="M97 95C109 86 131 86 143 95"
+            stroke="#faf8f3"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
             strokeLinecap="round"
           />
+
+          {/* tailored center seam */}
           <path
-            d="M64 96c10-9 22-14 36-14s26 5 36 14l-8 34h-56l-8-34Z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M72 130c-6 38-10 70-10 96 12 6 26 9 38 9s26-3 38-9c0-26-4-58-10-96"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M70 100 52 150M130 100l18 50"
-            stroke="currentColor"
-            strokeWidth="2"
+            d="M120 70C118 140 118 220 120 302"
+            stroke="#faf8f3"
+            strokeOpacity="0.3"
+            strokeWidth="1.5"
             strokeLinecap="round"
           />
         </svg>
 
-        <div className="absolute bottom-5 left-6 rounded-full bg-ink/85 px-4 py-1.5 text-xs font-medium text-ivory backdrop-blur">
+        {/* result pill */}
+        <div className="absolute bottom-5 left-6 z-10 inline-flex items-center gap-2 rounded-full bg-ink/85 px-3.5 py-1.5 text-xs font-medium text-ivory backdrop-blur">
+          <span className="grid h-4 w-4 place-items-center rounded-full bg-clay">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path
+                d="M5 12l5 5L19 7"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
           Generated on you
         </div>
       </div>
 
-      {/* floating item chip */}
+      {/* floating item card */}
       <div className="absolute -right-3 top-10 w-44 rotate-2 rounded-2xl border border-line bg-paper p-3 shadow-[0_20px_45px_-28px_rgba(27,26,23,0.55)] sm:-right-6">
-        <div className="grid h-20 place-items-center rounded-xl bg-ivory text-ink/60">
-          <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden>
-            <path
-              d="M16 10l8 4 8-4 6 6-5 5v17H15V21l-5-5 6-6Z"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-          </svg>
+        <div className="relative h-20 overflow-hidden rounded-xl bg-gradient-to-br from-clay-soft via-clay/25 to-clay/45">
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-clay/30 to-transparent" />
         </div>
         <div className="mt-2.5 flex items-center justify-between">
           <span className="text-xs font-medium text-ink">Camel coat</span>
@@ -203,13 +232,13 @@ function Problem() {
             The problem
           </p>
           <h2 className="mt-4 font-display text-3xl leading-tight text-ink sm:text-4xl">
-            Online shopping is convenient — until the parcel arrives.
+            Online shopping is convenient, until the parcel arrives.
           </h2>
         </div>
         <div className="space-y-5 text-lg leading-relaxed text-muted">
           <p>
             When you buy clothes online, you can’t see how they’ll actually look
-            on you. So you take a chance — and too often the fit, the cut or the
+            on you. So you take a chance, and too often the fit, the cut or the
             colour isn’t what you imagined.
           </p>
           <p>
@@ -233,7 +262,7 @@ function HowItWorks() {
     {
       n: "01",
       title: "Upload your photo",
-      body: "Add one full-length photo of yourself. That becomes your personal fitting room.",
+      body: "Add one full length photo of yourself. That becomes your personal fitting room.",
     },
     {
       n: "02",
@@ -243,7 +272,7 @@ function HowItWorks() {
     {
       n: "03",
       title: "See it on you",
-      body: "Our AI generates a realistic preview of the outfit on you — ready to share or shop.",
+      body: "Our AI generates a realistic preview of the outfit on you, ready to share or shop.",
     },
   ];
   return (
@@ -283,8 +312,8 @@ function HowItWorks() {
 function Features() {
   const features = [
     {
-      title: "AI Virtual Try-On",
-      body: "Generate true-to-life images of any item worn by you — the heart of FitCheck.",
+      title: "AI Virtual Try On",
+      body: "Generate true to life images of any item worn by you, the heart of FitCheck.",
       icon: <IconSparkle />,
     },
     {
@@ -304,7 +333,7 @@ function Features() {
     },
     {
       title: "Outfit Planner",
-      body: "Plan combinations for the week, an event, or a trip — all in one place.",
+      body: "Plan combinations for the week, an event, or a trip, all in one place.",
       icon: <IconCalendar />,
     },
     {
@@ -323,7 +352,7 @@ function Features() {
           A complete wardrobe companion.
         </h2>
         <p className="mt-4 text-muted">
-          From the first try-on to a feed full of inspiration — everything you
+          From the first try on to a feed full of inspiration, everything you
           need for a more confident, more personal way to shop.
         </p>
       </div>
@@ -377,7 +406,7 @@ function ClosingCTA() {
           href="/signup"
           className="relative mt-9 inline-flex items-center justify-center rounded-full bg-ivory px-8 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-clay hover:text-ivory"
         >
-          Get started — it’s free
+          Get started for free
         </Link>
       </div>
     </section>
