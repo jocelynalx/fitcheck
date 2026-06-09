@@ -1,8 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from auth_router import router as auth_router
+from auth_router import (
+    NotAuthenticated,
+    not_authenticated_handler,
+    router as auth_router,
+)
 from config import settings
+from tryon_router import router as tryon_router
 
 app = FastAPI(title="FitCheck API")
 
@@ -15,7 +20,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.add_exception_handler(NotAuthenticated, not_authenticated_handler)
+
 app.include_router(auth_router)
+app.include_router(tryon_router)
 
 
 @app.get("/")
