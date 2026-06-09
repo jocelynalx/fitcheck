@@ -20,16 +20,16 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: "FitCheck — See it on you before you buy",
+    default: "FitCheck: See it on you before you buy",
     template: "%s · FitCheck",
   },
   description:
-    "FitCheck uses AI to let you virtually try on clothing before you buy — upload a photo, drop in any item, and see how it looks on you. Fewer returns, better decisions, more confidence.",
+    "FitCheck uses AI to let you virtually try on clothing before you buy. Upload a photo, drop in any item, and see how it looks on you. Fewer returns, better decisions, more confidence.",
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   ),
   openGraph: {
-    title: "FitCheck — See it on you before you buy",
+    title: "FitCheck: See it on you before you buy",
     description:
       "Virtually try on any outfit with AI before you buy. Shop online with confidence.",
     siteName: "FitCheck",

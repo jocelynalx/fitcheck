@@ -2,7 +2,7 @@
 only talks to these endpoints, and the session lives in httpOnly cookies."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 import supabase_auth as sb
@@ -12,6 +12,25 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 REFRESH_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
 PKCE_MAX_AGE = 60 * 10  # 10 minutes
+
+
+class NotAuthenticated(HTTPException):
+    """Raised when no valid session can be resolved. A dedicated handler clears
+    the stale session cookies so the browser stops re-sending a dead session
+    (otherwise the frontend bounces between /login and /dashboard forever)."""
+
+    def __init__(self, detail: str = "Not authenticated"):
+        super().__init__(status_code=401, detail=detail)
+
+
+async def not_authenticated_handler(
+    _request: Request, exc: NotAuthenticated
+) -> JSONResponse:
+    # Build the response ourselves so the Set-Cookie deletions actually ship.
+    # (Headers set on an injected Response are dropped when an exception is raised.)
+    response = JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+    _clear_session_cookies(response)
+    return response
 
 
 class Credentials(BaseModel):
@@ -76,8 +95,9 @@ async def current_user(request: Request, response: Response) -> dict:
             if user:
                 return user
 
-    _clear_session_cookies(response)
-    raise HTTPException(status_code=401, detail="Not authenticated")
+    # The handler for NotAuthenticated clears the cookies on the outgoing
+    # response; clearing the injected `response` here would be dropped on raise.
+    raise NotAuthenticated()
 
 
 # ---------------------------------------------------------------- routes ---

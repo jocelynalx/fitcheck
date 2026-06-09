@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { API_URL } from "@/lib/api";
 import { Logo } from "./logo";
 
 const NAV = [
@@ -13,12 +14,28 @@ const NAV = [
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // null = still checking, so we default to the logged-out CTAs (the common case).
+  const [authed, setAuthed] = useState<boolean | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_URL}/auth/me`, { credentials: "include", cache: "no-store" })
+      .then((res) => {
+        if (active) setAuthed(res.ok);
+      })
+      .catch(() => {
+        if (active) setAuthed(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -45,18 +62,29 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className="text-sm font-medium text-ink transition-colors hover:text-clay"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/signup"
-            className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-clay"
-          >
-            Get started
-          </Link>
+          {authed ? (
+            <Link
+              href="/dashboard"
+              className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-clay"
+            >
+              Go to dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="text-sm font-medium text-ink transition-colors hover:text-clay"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-ivory transition-colors hover:bg-clay"
+              >
+                Get started
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -100,20 +128,32 @@ export function SiteHeader() {
               </a>
             ))}
             <div className="mt-2 flex flex-col gap-3 border-t border-line pt-5">
-              <Link
-                href="/login"
-                className="text-base font-medium text-ink"
-                onClick={() => setOpen(false)}
-              >
-                Log in
-              </Link>
-              <Link
-                href="/signup"
-                onClick={() => setOpen(false)}
-                className="rounded-full bg-ink px-5 py-3 text-center text-base font-medium text-ivory"
-              >
-                Get started
-              </Link>
+              {authed ? (
+                <Link
+                  href="/dashboard"
+                  onClick={() => setOpen(false)}
+                  className="rounded-full bg-ink px-5 py-3 text-center text-base font-medium text-ivory"
+                >
+                  Go to dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="text-base font-medium text-ink"
+                    onClick={() => setOpen(false)}
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/signup"
+                    onClick={() => setOpen(false)}
+                    className="rounded-full bg-ink px-5 py-3 text-center text-base font-medium text-ivory"
+                  >
+                    Get started
+                  </Link>
+                </>
+              )}
             </div>
           </nav>
         </div>

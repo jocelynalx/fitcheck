@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ENV_PATH = Path(__file__).resolve().parent / ".env"
@@ -15,6 +16,17 @@ class Settings(BaseSettings):
     # Supabase project (the backend is the only thing that talks to Supabase).
     supabase_url: str = ""
     supabase_anon_key: str = ""
+
+    # OpenAI key used to generate virtual try-on images. Accepts the correct
+    # spellings as well as the legacy "OPENIAI_SECRET_KEY" already in .env.
+    openai_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices(
+            "OPENAI_API_KEY",
+            "OPENAI_SECRET_KEY",
+            "OPENIAI_SECRET_KEY",
+        ),
+    )
 
     # Public URLs used to build redirects.
     frontend_url: str = "http://localhost:3000"

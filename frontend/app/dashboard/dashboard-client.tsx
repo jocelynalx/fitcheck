@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { API_URL } from "@/lib/api";
 import { Logo } from "@/app/components/logo";
@@ -105,23 +106,22 @@ export function DashboardClient() {
             <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-clay/30 blur-3xl" />
             <div className="relative max-w-md">
               <span className="inline-flex items-center rounded-full bg-ivory/10 px-3 py-1 text-xs uppercase tracking-[0.16em] text-ivory/80">
-                Coming soon
+                Ready
               </span>
               <h2 className="mt-4 font-display text-2xl leading-snug">
-                Create your first virtual try-on
+                Create your first virtual try on
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ivory/70">
-                Upload a photo and a clothing item, and we’ll generate a preview
-                of the outfit on you. We’re putting the finishing touches on it.
+                Upload a photo of yourself and a clothing item, and we will
+                generate a preview of the outfit on you in seconds.
               </p>
             </div>
-            <button
-              type="button"
-              disabled
-              className="relative w-full cursor-not-allowed rounded-full bg-ivory/90 px-6 py-3 text-sm font-medium text-ink opacity-70 sm:w-auto"
+            <Link
+              href="/dashboard/try-on"
+              className="relative inline-flex w-full items-center justify-center rounded-full bg-ivory px-6 py-3 text-sm font-medium text-ink transition-colors hover:bg-clay hover:text-ivory sm:w-auto"
             >
-              Start a try-on
-            </button>
+              Start a try on
+            </Link>
           </div>
         </section>
 
@@ -190,10 +190,10 @@ type Feature = {
 
 const FEATURES: Feature[] = [
   {
-    title: "Virtual Try-On",
+    title: "Virtual Try On",
     description:
       "Upload a photo of yourself and any clothing item to see how it looks on you, instantly.",
-    status: "Coming soon",
+    status: "Live",
     icon: <IconSparkle />,
   },
   {
