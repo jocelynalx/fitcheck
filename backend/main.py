@@ -7,7 +7,9 @@ from auth_router import (
     router as auth_router,
 )
 from config import settings
+from preferences_router import router as preferences_router
 from tryon_router import router as tryon_router
+from wardrobe_router import router as wardrobe_router
 
 app = FastAPI(title="FitCheck API")
 
@@ -24,6 +26,8 @@ app.add_exception_handler(NotAuthenticated, not_authenticated_handler)
 
 app.include_router(auth_router)
 app.include_router(tryon_router)
+app.include_router(preferences_router)
+app.include_router(wardrobe_router)
 
 
 @app.get("/")

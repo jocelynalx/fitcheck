@@ -27,7 +27,6 @@ async def not_authenticated_handler(
     _request: Request, exc: NotAuthenticated
 ) -> JSONResponse:
     # Build the response ourselves so the Set-Cookie deletions actually ship.
-    # (Headers set on an injected Response are dropped when an exception is raised.)
     response = JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
     _clear_session_cookies(response)
     return response
@@ -77,27 +76,35 @@ def _clear_session_cookies(response: Response) -> None:
 # ------------------------------------------------------------ dependency ---
 
 
-async def current_user(request: Request, response: Response) -> dict:
-    """Resolve the signed-in user from cookies, transparently refreshing an
-    expired access token (and rotating cookies) when a refresh token exists."""
+async def current_session(request: Request, response: Response) -> tuple[dict, str]:
+    """Resolve the signed-in user *and* a usable access token from cookies,
+    transparently refreshing an expired access token (and rotating cookies)
+    when a refresh token exists. The token lets routes call Supabase under the
+    user's own row-level security."""
     access = request.cookies.get(settings.access_cookie_name)
     if access:
         user = await sb.get_user(access)
         if user:
-            return user
+            return user, access
 
     refresh = request.cookies.get(settings.refresh_cookie_name)
     if refresh:
         session = await sb.refresh_session(refresh)
         if session and session.get("access_token"):
             _set_session_cookies(response, session)
-            user = session.get("user") or await sb.get_user(session["access_token"])
+            token = session["access_token"]
+            user = session.get("user") or await sb.get_user(token)
             if user:
-                return user
+                return user, token
 
-    # The handler for NotAuthenticated clears the cookies on the outgoing
-    # response; clearing the injected `response` here would be dropped on raise.
+    # The handler for NotAuthenticated clears the cookies on the outgoing response
     raise NotAuthenticated()
+
+
+async def current_user(request: Request, response: Response) -> dict:
+    """Resolve the signed-in user from cookies (see `current_session`)."""
+    user, _token = await current_session(request, response)
+    return user
 
 
 # ---------------------------------------------------------------- routes ---
