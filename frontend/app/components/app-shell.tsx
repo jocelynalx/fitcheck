@@ -40,7 +40,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: <IconHome />, exact: true },
   { href: "/dashboard/wardrobe", label: "Wardrobe", icon: <IconHanger /> },
   { href: "/dashboard/try-on", label: "Virtual Try-On", icon: <IconSparkle /> },
-  { href: "/dashboard/outfits", label: "Outfits", icon: <IconLayers />, soon: true },
+  { href: "/dashboard/outfits", label: "Outfits", icon: <IconLayers /> },
   { href: "/dashboard/feed", label: "Community", icon: <IconUsers />, soon: true },
 ];
 
@@ -242,7 +242,14 @@ function SidebarBody({
       </nav>
 
       <div className="border-t border-line p-3">
-        <div className="flex items-center gap-3 rounded-xl px-3 py-2">
+        <Link
+          href="/profile"
+          onClick={onNavigate}
+          aria-current={pathname.startsWith("/profile") ? "page" : undefined}
+          className={`flex items-center gap-3 rounded-xl px-3 py-2 transition-colors ${
+            pathname.startsWith("/profile") ? "bg-clay-soft" : "hover:bg-ivory"
+          }`}
+        >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-clay-soft text-sm font-semibold text-clay">
             {initialOf(user)}
           </span>
@@ -254,7 +261,8 @@ function SidebarBody({
               {user?.email}
             </span>
           </span>
-        </div>
+          <IconGear />
+        </Link>
         <button
           type="button"
           onClick={onSignOut}
@@ -338,6 +346,27 @@ function IconUsers() {
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+function IconGear() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+      className="shrink-0 text-muted"
+    >
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M19.4 13a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.3 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

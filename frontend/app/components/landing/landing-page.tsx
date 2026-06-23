@@ -95,7 +95,7 @@ function Problem() {
       <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <Reveal>
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-clay">
-            The problem
+            The problem we face
           </p>
           <h2 className="mt-4 font-display text-3xl leading-tight text-ink sm:text-4xl">
             Online shopping is convenient, until the parcel arrives.
@@ -103,15 +103,15 @@ function Problem() {
         </Reveal>
         <Reveal delay={0.12} className="space-y-5 text-lg leading-relaxed text-muted">
           <p>
-            When you buy clothes online, you can’t see how they’ll actually look
-            on you. So you take a chance, and too often the fit, the cut or the
-            colour isn’t what you imagined.
+            When you shop for clothes online, you can’t see how they’ll actually look
+            on you. Sometimes you go ahead with the purchase, and it's a perfect fit.
+            Other times, it doesn't fit you. 
           </p>
           <p>
             That uncertainty leads to hesitation, regretful purchases and the
             tedious cycle of returns and refunds.{" "}
-            <span className="text-ink">FitCheck removes the guesswork</span> by
-            letting you try anything on, virtually, in seconds.
+            <span className="text-ink">FitCheck solves this problem for you</span> by
+            letting you try on anything virtually, in seconds.
           </p>
         </Reveal>
       </div>
@@ -125,17 +125,17 @@ const STEPS = [
   {
     n: "01",
     title: "Upload your photo",
-    body: "Add one full length photo of yourself. That becomes your personal fitting room.",
+    body: "Add a full length photo of yourself.",
   },
   {
     n: "02",
     title: "Add any clothing item",
-    body: "Upload a clothing image or grab it straight from a store with our browser extension.",
+    body: "Upload an image of the clothing item you wish to try on.",
   },
   {
     n: "03",
     title: "See it on you",
-    body: "Our AI generates a realistic preview of the outfit on you, ready to share or shop.",
+    body: "Our AI generates a realistic image of the outfit on you.",
   },
 ];
 
@@ -144,11 +144,11 @@ function HowItWorks() {
     <section id="how" className="scroll-mt-20 border-t border-line bg-paper">
       <div className="mx-auto max-w-6xl px-6 py-20 lg:py-28">
         <Reveal className="max-w-2xl">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-clay">
+          <p className="text-xl font-medium uppercase tracking-[0.2em] text-clay">
             How it works
           </p>
           <h2 className="mt-4 font-display text-3xl leading-tight text-ink sm:text-4xl">
-            Your fitting room, in three steps.
+            Only three simple steps.
           </h2>
         </Reveal>
 
@@ -180,32 +180,32 @@ function Features() {
   const features = [
     {
       title: "AI Virtual Try On",
-      body: "Generate true to life images of any item worn by you, the heart of FitCheck.",
+      body: "Generate realistic images of any clothing item on you.",
       icon: <IconSparkle />,
     },
     {
       title: "Capture from any store",
-      body: "A browser extension lets you pull clothing straight from the sites you already shop.",
+      body: "A browser extension lets you pull clothing straight from your favourite online stores.",
       icon: <IconBrowser />,
     },
     {
       title: "Travel Outfit Advisor",
-      body: "Get outfit suggestions for your destination and its weather, so you pack right.",
+      body: "Pack smarter with outfit recommendations tailored to your destination.",
       icon: <IconCompass />,
     },
     {
       title: "Community Outfit Feed",
-      body: "Browse looks shared by others, with links to shop the pieces you love.",
+      body: "Get inspired by looks shared by others.",
       icon: <IconUsers />,
     },
     {
       title: "Outfit Planner",
-      body: "Plan combinations for the week, an event, or a trip, all in one place.",
+      body: "Plan outfit combinations for the week, an event or a trip, all in one place.",
       icon: <IconCalendar />,
     },
     {
       title: "Save your favourites",
-      body: "Favourite the looks you adore and revisit them whenever inspiration strikes.",
+      body: "Never lose a great outfit idea again.",
       icon: <IconHeart />,
     },
   ];
@@ -215,15 +215,8 @@ function Features() {
       className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20 lg:py-28"
     >
       <Reveal className="max-w-2xl">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-clay">
+        <p className="text-xl font-medium uppercase tracking-[0.2em] text-clay">
           Features
-        </p>
-        <h2 className="mt-4 font-display text-3xl leading-tight text-ink sm:text-4xl">
-          A complete wardrobe companion.
-        </h2>
-        <p className="mt-4 text-muted">
-          From the first try on to a feed full of inspiration, everything you
-          need for a more confident, more personal way to shop.
         </p>
       </Reveal>
 
@@ -273,8 +266,7 @@ function ClosingCTA() {
             <span className="italic text-clay-soft">Start trying on.</span>
           </h2>
           <p className="relative mx-auto mt-5 max-w-md text-ivory/70">
-            Create your free account and see your next outfit on you before you
-            ever check out.
+            Create your free account now.
           </p>
           <motion.span
             className="relative mt-9 inline-block"

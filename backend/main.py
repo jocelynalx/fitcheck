@@ -6,7 +6,9 @@ from auth_router import (
     not_authenticated_handler,
     router as auth_router,
 )
+from body_model_router import router as body_model_router
 from config import settings
+from outfits_router import router as outfits_router
 from preferences_router import router as preferences_router
 from tryon_router import router as tryon_router
 from wardrobe_router import router as wardrobe_router
@@ -28,6 +30,8 @@ app.include_router(auth_router)
 app.include_router(tryon_router)
 app.include_router(preferences_router)
 app.include_router(wardrobe_router)
+app.include_router(body_model_router)
+app.include_router(outfits_router)
 
 
 @app.get("/")

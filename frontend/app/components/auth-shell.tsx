@@ -19,13 +19,10 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 
         <div className="relative max-w-md">
           <p className="font-display text-4xl leading-tight text-ivory">
-            “The fitting room,{" "}
+            “Your virtual fitting room,{" "}
             <span className="italic text-clay-soft">reimagined.</span>”
           </p>
-          <p className="mt-6 text-sm leading-relaxed text-ivory/70">
-            Upload a photo, drop in any clothing item, and let AI show you how it
-            looks — before it ever ships. Shop with certainty, not guesswork.
-          </p>
+          
         </div>
 
         <div className="relative flex items-center gap-6 text-xs uppercase tracking-[0.18em] text-ivory/50">

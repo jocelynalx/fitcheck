@@ -85,7 +85,7 @@ export function ItemDetailClient({ id }: { id: string }) {
           {state === "notfound" ? "Item not found" : "Couldn't load this item"}
         </h1>
         <p className="mt-2 text-sm text-muted">
-          It may have been deleted, or the link is wrong.
+          It may have been deleted or the link is wrong.
         </p>
         <Link
           href="/dashboard/wardrobe"
@@ -117,7 +117,7 @@ export function ItemDetailClient({ id }: { id: string }) {
             strokeLinejoin="round"
           />
         </svg>
-        Back to wardrobe
+        Back to your wardrobe
       </Link>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[0.9fr_1fr] lg:gap-12">

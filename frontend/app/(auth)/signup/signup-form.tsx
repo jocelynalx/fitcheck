@@ -96,9 +96,6 @@ export function SignupForm({ next }: { next: string }) {
         <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink">
           Create your account
         </h1>
-        <p className="mt-2 text-sm text-muted">
-          Start trying on outfits in seconds. It’s free.
-        </p>
       </header>
 
       <div className="mt-8 space-y-5">

@@ -308,13 +308,20 @@ _STORAGE_BUCKET = "wardrobe"
 _EXT_BY_TYPE = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 
 
-async def upload_wardrobe_image(
-    access_token: str, user_id: str, data: bytes, content_type: str
+async def upload_image(
+    access_token: str,
+    bucket: str,
+    data: bytes,
+    content_type: str,
+    *,
+    folder: str | None = None,
 ) -> str:
-    """Store a garment image in the user's folder and return its public URL."""
+    """Store an image in `bucket` (optionally under `folder/`) and return its
+    public URL. Shared by every feature that writes to Supabase storage."""
     ext = _EXT_BY_TYPE.get(content_type, "png")
-    path = f"{user_id}/{uuid4().hex}.{ext}"
-    url = f"{settings.supabase_url}/storage/v1/object/{_STORAGE_BUCKET}/{path}"
+    name = f"{uuid4().hex}.{ext}"
+    path = f"{folder}/{name}" if folder else name
+    url = f"{settings.supabase_url}/storage/v1/object/{bucket}/{path}"
     headers = {
         "apikey": settings.supabase_anon_key,
         "Authorization": f"Bearer {access_token}",
@@ -328,8 +335,15 @@ async def upload_wardrobe_image(
         raise AuthError(_UNAVAILABLE, status=503) from exc
     if response.status_code >= 400:
         raise AuthError(_extract_error(response), status=response.status_code)
-    return (
-        f"{settings.supabase_url}/storage/v1/object/public/{_STORAGE_BUCKET}/{path}"
+    return f"{settings.supabase_url}/storage/v1/object/public/{bucket}/{path}"
+
+
+async def upload_wardrobe_image(
+    access_token: str, user_id: str, data: bytes, content_type: str
+) -> str:
+    """Store a garment image in the user's folder and return its public URL."""
+    return await upload_image(
+        access_token, _STORAGE_BUCKET, data, content_type, folder=user_id
     )
 
 
@@ -369,3 +383,196 @@ async def download_external_image(url: str) -> tuple[bytes, str]:
     if len(data) > _IMAGE_MAX_BYTES:
         raise AuthError("That image is larger than 15 MB.", status=413)
     return data, content_type
+
+
+# ----------------------------------------------------- generic REST helpers ---
+# Thin wrappers over PostgREST so the body-model / outfit / cache tables don't
+# each repeat the same httpx + error handling. Every call still carries the
+# caller's JWT, so row-level security scopes the result.
+
+
+async def _rest_select(access_token: str, table: str, params: dict) -> list[dict]:
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.get(
+                _rest_url(table), headers=_headers(access_token), params=params
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows if isinstance(rows, list) else []
+
+
+async def _rest_insert(
+    access_token: str,
+    table: str,
+    payload,
+    *,
+    on_conflict: str | None = None,
+    prefer: str = "return=representation",
+) -> list[dict]:
+    headers = {**_headers(access_token), "Prefer": prefer}
+    params = {"on_conflict": on_conflict} if on_conflict else None
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.post(
+                _rest_url(table), headers=headers, params=params, json=payload
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows if isinstance(rows, list) else [rows]
+
+
+async def _rest_patch(
+    access_token: str, table: str, params: dict, payload: dict
+) -> dict | None:
+    headers = {**_headers(access_token), "Prefer": "return=representation"}
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.patch(
+                _rest_url(table), headers=headers, params=params, json=payload
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows[0] if isinstance(rows, list) and rows else None
+
+
+# ------------------------------------------------------------- body models ---
+
+
+async def create_body_model(access_token: str, payload: dict) -> dict | None:
+    rows = await _rest_insert(access_token, "body_models", payload)
+    return rows[0] if rows else None
+
+
+async def get_latest_body_model(access_token: str, user_id: str) -> dict | None:
+    rows = await _rest_select(
+        access_token,
+        "body_models",
+        {
+            "user_id": f"eq.{user_id}",
+            "select": "*",
+            "order": "created_at.desc",
+            "limit": 1,
+        },
+    )
+    return rows[0] if rows else None
+
+
+async def get_body_model(access_token: str, model_id: str) -> dict | None:
+    rows = await _rest_select(
+        access_token,
+        "body_models",
+        {"id": f"eq.{model_id}", "select": "*", "limit": 1},
+    )
+    return rows[0] if rows else None
+
+
+async def update_body_model(
+    access_token: str, model_id: str, patch: dict
+) -> dict | None:
+    return await _rest_patch(
+        access_token, "body_models", {"id": f"eq.{model_id}"}, patch
+    )
+
+
+# ----------------------------------------------------------------- outfits ---
+
+
+async def create_outfit(access_token: str, payload: dict) -> dict | None:
+    rows = await _rest_insert(access_token, "outfits", payload)
+    return rows[0] if rows else None
+
+
+async def list_outfits(access_token: str, user_id: str) -> list[dict]:
+    return await _rest_select(
+        access_token,
+        "outfits",
+        {"user_id": f"eq.{user_id}", "select": "*", "order": "created_at.desc"},
+    )
+
+
+async def get_outfit(access_token: str, outfit_id: str) -> dict | None:
+    rows = await _rest_select(
+        access_token,
+        "outfits",
+        {"id": f"eq.{outfit_id}", "select": "*", "limit": 1},
+    )
+    return rows[0] if rows else None
+
+
+async def update_outfit(
+    access_token: str, outfit_id: str, patch: dict
+) -> dict | None:
+    return await _rest_patch(
+        access_token, "outfits", {"id": f"eq.{outfit_id}"}, patch
+    )
+
+
+async def delete_outfit(access_token: str, outfit_id: str) -> None:
+    """Delete a single look. RLS scopes this to the owner, so another user's id
+    simply deletes nothing."""
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.delete(
+                _rest_url("outfits"),
+                headers=_headers(access_token),
+                params={"id": f"eq.{outfit_id}"},
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+
+
+# ----------------------------------------------------- shared asset caches ---
+
+
+async def get_mannequin(access_token: str, gender: str) -> dict | None:
+    rows = await _rest_select(
+        access_token,
+        "mannequins",
+        {"gender": f"eq.{gender}", "select": "*", "limit": 1},
+    )
+    return rows[0] if rows else None
+
+
+async def create_mannequin(access_token: str, payload: dict) -> dict | None:
+    rows = await _rest_insert(
+        access_token,
+        "mannequins",
+        payload,
+        on_conflict="gender",
+        prefer="resolution=merge-duplicates,return=representation",
+    )
+    return rows[0] if rows else None
+
+
+async def list_starter_garments(
+    access_token: str, preference_key: str
+) -> list[dict]:
+    return await _rest_select(
+        access_token,
+        "starter_garments",
+        {
+            "preference_key": f"eq.{preference_key}",
+            "select": "*",
+            "order": "created_at.asc",
+        },
+    )
+
+
+async def create_starter_garments(
+    access_token: str, payloads: list[dict]
+) -> list[dict]:
+    if not payloads:
+        return []
+    return await _rest_insert(access_token, "starter_garments", payloads)
