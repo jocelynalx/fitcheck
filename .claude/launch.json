@@ -6,6 +6,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "frontend"],
       "port": 3000
+    },
+    {
+      "name": "fitcheck-backend",
+      "runtimeExecutable": "/Users/fynchua/Documents/GitHub/fitcheck/.venv/bin/python",
+      "runtimeArgs": ["run.py", "--host", "0.0.0.0", "--port", "8000", "--reload"],
+      "cwd": "backend",
+      "port": 8000
     }
   ]
 }

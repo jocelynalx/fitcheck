@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 import ai_pipeline as ai
+import starter
 import supabase_auth as sb
 from auth_router import current_session
 
@@ -353,6 +354,51 @@ async def retry_item(
         token, user["id"], item_id, item["original_image_url"], item["category"]
     )
     return {"item": updated}
+
+
+@router.post("/starter")
+async def add_starter_capsule(
+    session: tuple[dict, str] = Depends(current_session),
+):
+    """Copy a pre-seeded starter capsule into the wardrobe as ready items.
+
+    This only READS the shared `starter_garments` cache (seeded once by
+    `seed_assets.py`) and copies it — no generation happens here, so the items
+    are ready instantly. Used by the onboarding "Use example pieces" option."""
+    user, token = session
+
+    try:
+        prefs = await sb.get_preferences(token, user["id"])
+        garments = await starter.resolve_capsule(
+            token,
+            (prefs or {}).get("aesthetic"),
+            (prefs or {}).get("gender_preference"),
+        )
+    except sb.AuthError as error:
+        raise HTTPException(status_code=error.status, detail=error.message)
+
+    if not garments:
+        raise HTTPException(
+            status_code=503,
+            detail="Example pieces aren't ready yet. Please try again shortly, "
+            "or add your own clothes instead.",
+        )
+
+    created = []
+    for garment in garments:
+        try:
+            row = await sb.create_wardrobe_item(
+                token, starter.wardrobe_payload_from(garment, user["id"])
+            )
+        except sb.AuthError as error:
+            raise HTTPException(status_code=error.status, detail=error.message)
+        if row:
+            created.append(row)
+
+    if not created:
+        raise HTTPException(status_code=500, detail="Could not add example pieces.")
+
+    return {"items": created, "queued": len(created)}
 
 
 def _age_seconds(timestamp: str | None, now: datetime) -> float:

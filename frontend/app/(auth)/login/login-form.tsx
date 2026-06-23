@@ -70,15 +70,13 @@ export function LoginForm({
         <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink">
           Log in to FitCheck
         </h1>
-        <p className="mt-2 text-sm text-muted">
-          Pick up right where you left off.
-        </p>
+        
       </header>
 
       <div className="mt-8 space-y-5">
         {confirmed && (
           <AuthBanner tone="success">
-            Email confirmed — you can log in now.
+            Email confirmed. You can log in now.
           </AuthBanner>
         )}
 

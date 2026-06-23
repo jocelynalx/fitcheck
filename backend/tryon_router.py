@@ -79,7 +79,7 @@ async def generate_tryon(
         ("image[]", (garment_name, garment_bytes, garment_type)),
     ]
     data = {
-        "model": "gpt-image-1",
+        "model": "gpt-image-2",
         "prompt": prompt,
         "size": "1024x1536",
         "n": "1",

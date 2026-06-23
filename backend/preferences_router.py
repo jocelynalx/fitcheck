@@ -27,8 +27,13 @@ class PreferencesIn(BaseModel):
     aesthetic: Aesthetic | None = None
     gender_preference: GenderPreference | None = None
     climate: Climate | None = None
-    # Onboarding is "done" once the user finishes or skips the quiz, so we stop
-    # sending them back to it. Skipping simply leaves the three answers null.
+    # Drive the body model / mannequin. Captured on the body-model onboarding
+    # step; kept here so we can resume and reuse them later.
+    height_cm: int | None = None
+    body_gender: str | None = None
+    # Onboarding is "done" once the user reaches the final step or skips. The
+    # wizard sends `false` on the early steps and `true` only at the end, so a
+    # half-finished onboarding still sends the user back to where they left off.
     onboarding_completed: bool = True
 
 
@@ -47,7 +52,10 @@ async def save_preferences(
     prefs: PreferencesIn, session: tuple[dict, str] = Depends(current_session)
 ):
     user, token = session
-    payload = {"user_id": user["id"], **prefs.model_dump()}
+    # exclude_none so a partial save (e.g. just height on the body-model step,
+    # or just onboarding_completed on skip) merges into the existing row instead
+    # of nulling the answers captured on an earlier step.
+    payload = {"user_id": user["id"], **prefs.model_dump(exclude_none=True)}
     try:
         saved = await sb.upsert_preferences(token, payload)
     except sb.AuthError as error:
