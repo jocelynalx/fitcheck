@@ -9,6 +9,7 @@ import base64
 import hashlib
 import secrets
 from urllib.parse import urlencode
+from uuid import uuid4
 
 import httpx
 
@@ -159,3 +160,212 @@ def oauth_authorize_url(provider: str, redirect_to: str, code_challenge: str) ->
         }
     )
     return f"{_base_url()}/authorize?{query}"
+
+
+
+# Beyond auth, the backend reads and writes the user's own rows through
+# Supabase's PostgREST API. We pass the caller's JWT as the bearer token, so
+# row-level security scopes every query to that user — no service-role key.
+
+
+def _rest_url(path: str) -> str:
+    return f"{settings.supabase_url}/rest/v1/{path}"
+
+
+async def get_preferences(access_token: str, user_id: str) -> dict | None:
+    """Return the user's onboarding preferences row, or None if they have none."""
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.get(
+                _rest_url("user_preferences"),
+                headers=_headers(access_token),
+                params={"user_id": f"eq.{user_id}", "select": "*", "limit": 1},
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows[0] if isinstance(rows, list) and rows else None
+
+
+async def upsert_preferences(access_token: str, payload: dict) -> dict | None:
+    """Insert or update the caller's preferences row (conflict on user_id)."""
+    headers = {
+        **_headers(access_token),
+        "Prefer": "resolution=merge-duplicates,return=representation",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.post(
+                _rest_url("user_preferences"),
+                headers=headers,
+                params={"on_conflict": "user_id"},
+                json=payload,
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows[0] if isinstance(rows, list) and rows else rows
+
+
+# ------------------------------------------------------------ wardrobe ---
+
+
+async def list_wardrobe_items(access_token: str, user_id: str) -> list[dict]:
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.get(
+                _rest_url("wardrobe_items"),
+                headers=_headers(access_token),
+                params={
+                    "user_id": f"eq.{user_id}",
+                    "select": "*",
+                    "order": "created_at.desc",
+                },
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows if isinstance(rows, list) else []
+
+
+async def get_wardrobe_item(access_token: str, item_id: str) -> dict | None:
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.get(
+                _rest_url("wardrobe_items"),
+                headers=_headers(access_token),
+                params={"id": f"eq.{item_id}", "select": "*", "limit": 1},
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows[0] if isinstance(rows, list) and rows else None
+
+
+async def create_wardrobe_item(access_token: str, payload: dict) -> dict | None:
+    headers = {**_headers(access_token), "Prefer": "return=representation"}
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.post(
+                _rest_url("wardrobe_items"), headers=headers, json=payload
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows[0] if isinstance(rows, list) and rows else rows
+
+
+async def update_wardrobe_item(
+    access_token: str, item_id: str, payload: dict
+) -> dict | None:
+    headers = {**_headers(access_token), "Prefer": "return=representation"}
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.patch(
+                _rest_url("wardrobe_items"),
+                headers=headers,
+                params={"id": f"eq.{item_id}"},
+                json=payload,
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    rows = response.json()
+    return rows[0] if isinstance(rows, list) and rows else None
+
+
+async def delete_wardrobe_items(access_token: str, item_ids: list[str]) -> None:
+    if not item_ids:
+        return
+    joined = ",".join(item_ids)
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.delete(
+                _rest_url("wardrobe_items"),
+                headers=_headers(access_token),
+                params={"id": f"in.({joined})"},
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+
+
+# -------------------------------------------------------------- storage ---
+
+_STORAGE_BUCKET = "wardrobe"
+_EXT_BY_TYPE = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+
+
+async def upload_wardrobe_image(
+    access_token: str, user_id: str, data: bytes, content_type: str
+) -> str:
+    """Store a garment image in the user's folder and return its public URL."""
+    ext = _EXT_BY_TYPE.get(content_type, "png")
+    path = f"{user_id}/{uuid4().hex}.{ext}"
+    url = f"{settings.supabase_url}/storage/v1/object/{_STORAGE_BUCKET}/{path}"
+    headers = {
+        "apikey": settings.supabase_anon_key,
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": content_type,
+        "x-upsert": "true",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.post(url, headers=headers, content=data)
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+    return (
+        f"{settings.supabase_url}/storage/v1/object/public/{_STORAGE_BUCKET}/{path}"
+    )
+
+
+_IMAGE_MAX_BYTES = 15 * 1024 * 1024
+_IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp"}
+
+
+async def download_bytes(url: str) -> bytes:
+    """Fetch the raw bytes of an image we previously stored (public bucket)."""
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT, follow_redirects=True) as client:
+            response = await client.get(url)
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError("Could not download the image.", status=response.status_code)
+    return response.content
+
+
+async def download_external_image(url: str) -> tuple[bytes, str]:
+    """Fetch + validate an image from an arbitrary URL the user pasted."""
+    if not url.lower().startswith(("http://", "https://")):
+        raise AuthError("Please paste a valid image URL.", status=400)
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT, follow_redirects=True) as client:
+            response = await client.get(url, headers={"User-Agent": "FitCheck/1.0"})
+    except httpx.RequestError as exc:
+        raise AuthError("Could not reach that image URL.", status=400) from exc
+    if response.status_code >= 400:
+        raise AuthError("That image URL could not be loaded.", status=400)
+    content_type = (response.headers.get("content-type") or "").split(";")[0].lower()
+    if content_type not in _IMAGE_TYPES:
+        raise AuthError("The URL must point to a PNG, JPG or WebP image.", status=415)
+    data = response.content
+    if not data:
+        raise AuthError("That image URL returned no data.", status=400)
+    if len(data) > _IMAGE_MAX_BYTES:
+        raise AuthError("That image is larger than 15 MB.", status=413)
+    return data, content_type

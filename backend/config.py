@@ -17,8 +17,7 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_anon_key: str = ""
 
-    # OpenAI key used to generate virtual try-on images. Accepts the correct
-    # spellings as well as the legacy "OPENIAI_SECRET_KEY" already in .env.
+    # OpenAI key used to generate try-on images and the wardrobe garment cut-outs.
     openai_api_key: str = Field(
         default="",
         validation_alias=AliasChoices(
@@ -26,6 +25,12 @@ class Settings(BaseSettings):
             "OPENAI_SECRET_KEY",
             "OPENIAI_SECRET_KEY",
         ),
+    )
+
+    # Google Gemini key used for the wardrobe AI pipeline (category guessing and the 17-attribute classification)
+    gemini_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("GEMINI_API_KEY", "GOOGLE_API_KEY"),
     )
 
     # Public URLs used to build redirects.

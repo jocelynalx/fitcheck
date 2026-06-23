@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import Link from "next/link";
 import { API_URL } from "@/lib/api";
-import { Logo } from "@/app/components/logo";
 
 const MAX_MB = 12;
 const ACCEPT = "image/png,image/jpeg,image/webp";
@@ -92,29 +90,7 @@ export function TryOnClient() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-ivory">
-      <header className="border-b border-line bg-ivory/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Logo href="/dashboard" />
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/30 hover:bg-paper"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path
-                d="M15 6l-6 6 6 6"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Back to dashboard
-          </Link>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10 lg:py-14">
+    <div className="mx-auto w-full max-w-6xl px-6 py-10 lg:py-14">
         <div className="max-w-xl">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-clay">
             Virtual try on
@@ -206,7 +182,6 @@ export function TryOnClient() {
             />
           </section>
         </div>
-      </main>
     </div>
   );
 }

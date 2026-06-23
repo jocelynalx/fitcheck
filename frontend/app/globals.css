@@ -38,3 +38,13 @@ body {
 .rule {
   border-color: var(--color-line);
 }
+
+/* Sweeping highlight for loading skeletons (used on processing wardrobe cards). */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
