@@ -138,7 +138,7 @@ export function AddItemClient() {
         Add an item
       </h1>
       <p className="mt-1 text-sm text-muted">
-        Enter the details yourself. You can add a photo too — it&apos;s optional.
+        Enter the details yourself. You can add a photo too, it&apos;s optional.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-6">
