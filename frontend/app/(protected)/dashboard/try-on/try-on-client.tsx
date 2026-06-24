@@ -126,6 +126,96 @@ export function TryOnClient() {
                 onChange={setGarmentSlot}
               />
             </div>
+            <GridDensityToggle
+              value={columns}
+              onChange={setColumns}
+              className="shrink-0"
+            />
+          </div>
+
+          {items === null ? (
+            <div className={`mt-6 grid gap-3 ${gridColsClass(columns)}`}>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="aspect-square animate-pulse rounded-2xl bg-line/40" />
+              ))}
+            </div>
+          ) : readyItems.length === 0 ? (
+            <EmptyCloset />
+          ) : (
+            <div className={`mt-6 grid gap-3 ${gridColsClass(columns)}`}>
+              {shown.map((item) => {
+                const order = selected.findIndex((s) => s.id === item.id);
+                const isSelected = order >= 0;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => toggle(item)}
+                    className={`group relative overflow-hidden rounded-2xl border bg-paper text-left transition-all ${
+                      isSelected ? "border-clay ring-2 ring-clay/40" : "border-line hover:border-ink/20"
+                    }`}
+                  >
+                    <div className="aspect-square bg-ivory">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image_url as string} alt={item.name} className="h-full w-full object-contain p-2" />
+                    </div>
+                    <span
+                      className={`absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full text-xs font-semibold transition-colors ${
+                        isSelected ? "bg-clay text-ivory" : "bg-ink/0 text-transparent group-hover:bg-ink/10"
+                      }`}
+                    >
+                      {isSelected ? order + 1 : ""}
+                    </span>
+                    <span className="block truncate px-2.5 pb-2.5 text-xs font-medium text-ink">{item.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Look builder */}
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-3xl border border-line bg-paper p-5">
+            <BodyModelPanel
+              model={bodyModel}
+              onModel={setBodyModel}
+              onError={setError}
+            />
+
+            <div className="mt-5 border-t border-line pt-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-ink">Your look</h2>
+                {selected.length > 0 && (
+                  <button type="button" onClick={() => setSelected([])} className="text-xs font-medium text-muted hover:text-ink">
+                    Clear
+                  </button>
+                )}
+              </div>
+
+              {selected.length === 0 ? (
+                <p className="mt-2 text-xs text-muted">Tap pieces in your wardrobe to build a look.</p>
+              ) : (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {selected.map((item) => (
+                    <span key={item.id} className="flex items-center gap-1.5 rounded-full border border-line bg-ivory py-1 pl-1 pr-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image_url as string} alt="" className="h-6 w-6 rounded-full object-cover" />
+                      <span className="text-xs font-medium text-ink">{item.category}</span>
+                      <button type="button" onClick={() => toggle(item)} aria-label={`Remove ${item.name}`} className="text-muted hover:text-clay">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden>
+                          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                        </svg>
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {notice && <p className="mt-3 text-xs text-clay-dark">{notice}</p>}
+              {selected.length > 0 && !validation.ok && (
+                <p className="mt-3 text-xs text-clay-dark">{validation.errors[0]}</p>
+              )}
 
             <div className="mt-6">
               <label
@@ -144,6 +234,42 @@ export function TryOnClient() {
                 placeholder="e.g. tuck it in, sleeves rolled up, worn open"
                 className="mt-2 w-full resize-none rounded-2xl border border-line bg-paper px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-clay"
               />
+
+              <button
+                type="button"
+                onClick={generate}
+                disabled={!canGenerate}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-ivory transition-colors hover:bg-clay disabled:cursor-not-allowed disabled:bg-ink/40"
+              >
+                {generating ? "Starting…" : "Generate look"}
+              </button>
+              {!modelReady && (
+                <p className="mt-2 text-center text-xs text-muted">Set up your fit model above to generate.</p>
+              )}
+              {error && <p className="mt-2 text-center text-xs text-clay-dark">{error}</p>}
+
+              {queued && (
+                <div className="mt-3 rounded-2xl border border-clay/30 bg-clay-soft/40 p-3.5 text-center">
+                  <p className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-clay-dark">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    Look queued. We&apos;re styling it now.
+                  </p>
+                  <p className="mt-1 text-[0.7rem] leading-relaxed text-muted">
+                    It renders in the background and saves to your Outfits.
+                  </p>
+                  <Link
+                    href="/dashboard/outfits"
+                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-medium text-ivory transition-colors hover:bg-clay"
+                  >
+                    View on Outfits
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <path d="M5 12h14m0 0-5-5m5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                </div>
+              )}
             </div>
 
             <button
