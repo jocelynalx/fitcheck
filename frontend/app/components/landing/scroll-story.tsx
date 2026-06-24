@@ -493,8 +493,7 @@ export function ScrollStory() {
             <br /> before you buy.
           </h1>
           <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-muted sm:text-lg">
-            Your closet is a beautiful mess. Scroll, and watch FitCheck turn it
-            into outfits — rendered on you.
+            With an image of you and the clothing item, FitCheck generates a realistic try-on image within seconds.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
@@ -514,9 +513,7 @@ export function ScrollStory() {
               </a>
             </motion.span>
           </div>
-          <p className="mt-5 text-xs text-muted">
-            No credit card required · Your photos stay private.
-          </p>
+          
         </motion.div>
 
         {/* beat captions, centred at the top */}
@@ -524,22 +521,22 @@ export function ScrollStory() {
           p={p}
           window={[0.19, 0.25, 0.36, 0.43]}
           kicker="01 — Your digital wardrobe"
-          title="Every piece, snapped into place."
-          body="Upload what you own, or capture items from any store. Your whole closet, organised."
+          title="Add any clothing item. We'll organise it for you."
+          body=""
         />
         <Caption
           p={p}
           window={[0.47, 0.53, 0.72, 0.78]}
           kicker="02 — Mix & match"
           title="Style outfits in seconds."
-          body="Swap, flip, repeat — looks you'd never risk buying blind."
+          body=""
         />
         <Caption
           p={p}
           window={[0.84, 0.9, 2, 2]}
           kicker="03 — Try it on"
           title="Then see it on you."
-          body="One photo, and our AI renders the whole outfit on your body."
+          body="One photo is all we need for our AI to render the whole outfit on your body."
           cta
         />
 

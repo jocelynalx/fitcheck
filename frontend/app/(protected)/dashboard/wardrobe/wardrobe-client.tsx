@@ -4,6 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  GridDensityToggle,
+  gridColsClass,
+  useGridDensity,
+  type GridDensity,
+} from "@/app/components/grid-density-toggle";
+import {
   bulkDeleteItems,
   CATEGORIES,
   deleteItem,
@@ -18,7 +24,7 @@ import {
   type WardrobeItem,
 } from "@/lib/wardrobe";
 
-type Columns = 2 | 3;
+type Columns = GridDensity;
 
 export function WardrobeClient() {
   const router = useRouter();
@@ -27,7 +33,7 @@ export function WardrobeClient() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [queuedNote, setQueuedNote] = useState<number | null>(null);
 
-  const [columns, setColumns] = useState<Columns>(3);
+  const [columns, setColumns] = useGridDensity("wardrobe");
   const [category, setCategory] = useState<string>("All");
   const [sort, setSort] = useState<SortMode>("newest");
 
@@ -208,7 +214,7 @@ export function WardrobeClient() {
               </button>
             )}
             <SortMenu value={sort} onChange={setSort} />
-            <LayoutToggle value={columns} onChange={setColumns} />
+            <GridDensityToggle value={columns} onChange={setColumns} />
           </div>
         </div>
 
@@ -237,8 +243,8 @@ export function WardrobeClient() {
           <div className="mt-6 flex items-center gap-3 rounded-2xl border border-clay/30 bg-clay-soft/50 px-4 py-3">
             <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-clay/40 border-t-clay" />
             <p className="text-sm text-ink">
-              {processing} photo{processing === 1 ? "" : "s"} still processing —
-              new items will appear here automatically.
+              {processing} photo{processing === 1 ? "" : "s"} still processing.
+              New items will appear here automatically.
             </p>
           </div>
         )}
@@ -283,11 +289,7 @@ export function WardrobeClient() {
               No items in {category}.
             </p>
           ) : (
-            <div
-              className={`grid gap-3 sm:gap-4 ${
-                columns === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"
-              }`}
-            >
+            <div className={`grid gap-3 sm:gap-4 ${gridColsClass(columns)}`}>
               {visible.map((item) => (
                 <ItemCard
                   key={item.id}
@@ -803,33 +805,6 @@ function SortMenu({
   );
 }
 
-function LayoutToggle({
-  value,
-  onChange,
-}: {
-  value: Columns;
-  onChange: (v: Columns) => void;
-}) {
-  return (
-    <div className="flex items-center rounded-full border border-line bg-paper p-0.5">
-      {([2, 3] as const).map((n) => (
-        <button
-          key={n}
-          type="button"
-          onClick={() => onChange(n)}
-          aria-label={`${n} columns`}
-          aria-pressed={value === n}
-          className={`grid h-8 w-8 place-items-center rounded-full transition-colors ${
-            value === n ? "bg-ink text-ivory" : "text-muted hover:text-ink"
-          }`}
-        >
-          {n === 2 ? <IconGrid2 /> : <IconGrid3 />}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-line bg-paper px-6 py-20 text-center">
@@ -837,11 +812,11 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
         <IconGarment />
       </span>
       <h2 className="mt-5 font-display text-2xl text-ink">
-        Your wardrobe is empty
+        Your wardrobe is empty.
       </h2>
       <p className="mt-2 max-w-sm text-sm text-muted">
-        Add your first piece to start building your closet. Snap a photo or enter
-        the details yourself.
+        Upload your first piece to start building your wardrobe. 
+        You can add photos, enter details manually or paste an image URL.
       </p>
       <button
         type="button"
@@ -864,11 +839,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
 
 function GridSkeleton({ columns }: { columns: Columns }) {
   return (
-    <div
-      className={`grid gap-3 sm:gap-4 ${
-        columns === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"
-      }`}
-    >
+    <div className={`grid gap-3 sm:gap-4 ${gridColsClass(columns)}`}>
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
@@ -1034,31 +1005,6 @@ function IconSort() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
-  );
-}
-function IconGrid2() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="4" y="4" width="7" height="7" rx="1.5" fill="currentColor" />
-      <rect x="13" y="4" width="7" height="7" rx="1.5" fill="currentColor" />
-      <rect x="4" y="13" width="7" height="7" rx="1.5" fill="currentColor" />
-      <rect x="13" y="13" width="7" height="7" rx="1.5" fill="currentColor" />
-    </svg>
-  );
-}
-function IconGrid3() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="3" y="3" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="9.5" y="3" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="16" y="3" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="3" y="9.5" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="16" y="9.5" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="3" y="16" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="9.5" y="16" width="5" height="5" rx="1" fill="currentColor" />
-      <rect x="16" y="16" width="5" height="5" rx="1" fill="currentColor" />
     </svg>
   );
 }

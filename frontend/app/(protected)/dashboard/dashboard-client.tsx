@@ -20,8 +20,7 @@ export function DashboardHome() {
           Welcome back, {displayName}.
         </h1>
         <p className="mt-3 max-w-xl text-muted">
-          This is your FitCheck dashboard. Build out your wardrobe, then try
-          looks on before you buy.
+          This is your FitCheck dashboard.
         </p>
       </section>
 
@@ -39,8 +38,7 @@ export function DashboardHome() {
               Open your wardrobe
             </h2>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-ivory/70">
-              Every item in one place — add pieces, organise by category, and
-              keep your closet ready for styling.
+              Every item in one place. Add new pieces and organise by category.
             </p>
             <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ivory">
               Go to wardrobe

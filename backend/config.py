@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     # Supabase project (the backend is the only thing that talks to Supabase).
     supabase_url: str = ""
     supabase_anon_key: str = ""
+    supabase_service_role_key: str = ""
 
     # OpenAI key used to generate try-on images and the wardrobe garment cut-outs.
     openai_api_key: str = Field(

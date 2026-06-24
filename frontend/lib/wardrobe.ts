@@ -198,3 +198,11 @@ export async function resumeProcessing(): Promise<{ resumed: number }> {
 export async function retryItem(id: string): Promise<{ item: WardrobeItem }> {
   return request(`/wardrobe/items/${id}/retry`, { method: "POST" });
 }
+
+/** Seed the wardrobe with a starter capsule for the user's style + gender. */
+export async function useStarterPieces(): Promise<{
+  items: WardrobeItem[];
+  queued: number;
+}> {
+  return request("/wardrobe/starter", { method: "POST" });
+}

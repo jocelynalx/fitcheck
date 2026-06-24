@@ -91,7 +91,7 @@ export function AddPhotosClient() {
     const accepted = list.slice(0, capacityLeft);
     if (accepted.length < list.length) {
       setNotice(
-        `Added ${accepted.length} of ${list.length} — that's all the space you have left.`,
+        `Added ${accepted.length} of ${list.length}. That's all the space you have left.`,
       );
     } else {
       setNotice(null);
@@ -187,8 +187,8 @@ export function AddPhotosClient() {
         Add items
       </h1>
       <p className="mt-1 text-sm text-muted">
-        Add one or more photos — we&apos;ll detect each item&apos;s category as you
-        go. Confirm or change it, then queue them to extract and tag.
+        Add one or more photos. We&apos;ll detect each item&apos;s category. 
+        Confirm or change it.
       </p>
 
       {/* Hidden gallery input */}
@@ -271,7 +271,7 @@ export function AddPhotosClient() {
                 <IconImage />
               </span>
               <p className="mt-4 text-sm text-muted">
-                No photos yet — choose some to get started.
+                No photos yet. Choose some to get started.
               </p>
             </div>
           ) : (
