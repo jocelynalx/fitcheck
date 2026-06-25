@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   easeInOut,
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -217,11 +218,11 @@ const MOBILE: ItemDef[] = [
 const GHOST_WORDS: { word: string; window: [number, number] }[] = [
   { word: "the mess", window: [0, 0.18] },
   { word: "the wardrobe", window: [0.18, 0.47] },
-  { word: "the look", window: [0.47, 0.78] },
-  { word: "on you", window: [0.78, 1] },
+  { word: "styled", window: [0.47, 0.78] },
+  { word: "the look", window: [0.78, 1] },
 ];
 
-const STAGE_LABELS = ["The pile", "Wardrobe", "Styled", "On you"];
+const STAGE_LABELS = ["The pile", "Wardrobe", "Styled", "The look"];
 
 /* -------------------------------------------------------------- Story --- */
 
@@ -362,7 +363,8 @@ export function ScrollStory() {
             ))}
           </motion.div>
 
-          {/* phone mockup the outfit flies into */}
+          {/* the FitCheck app the wardrobe flows into, where the saved
+              pieces get composed into one styled look — no faked person */}
           <motion.div
             style={{
               left: `${phone.x}%`,
@@ -375,10 +377,10 @@ export function ScrollStory() {
             className="absolute z-[6] aspect-[9/19] h-[58svh] max-h-[620px] rounded-[2.6rem] border-[6px] border-ink bg-ink shadow-[0_50px_100px_-40px_rgba(27,26,23,0.55)]"
           >
             <div className="relative h-full w-full overflow-hidden rounded-[2.2rem] bg-ivory">
-              {/* rendering state */}
+              {/* brief styling state, before the look resolves */}
               <motion.div
                 style={{ opacity: renderingOpacity }}
-                className="absolute inset-0 flex flex-col items-center justify-center gap-3"
+                className="absolute inset-0 z-[7] flex flex-col items-center justify-center gap-3"
               >
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-clay-soft text-clay">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -391,40 +393,44 @@ export function ScrollStory() {
                   </svg>
                 </span>
                 <span className="text-xs font-medium text-muted">
-                  Rendering your fit…
+                  Styling your look…
                 </span>
               </motion.div>
 
-              {/* generated result: a real photo, like the app produces */}
+              {/* the composed look: the saved pieces, arranged into an outfit */}
               <motion.div
                 style={{ opacity: resultOpacity, scale: resultScale }}
                 className="absolute inset-0"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/landing/tryon-result.jpg"
-                  alt="AI try-on result: the styled outfit rendered on you"
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-ink/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-b from-paper to-ivory" />
+                <span
+                  aria-hidden
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[3.6rem] italic leading-none text-clay/[0.07]"
+                >
+                  the look
+                </span>
+                <OutfitComposition p={p} />
               </motion.div>
 
               {/* notch + app header */}
               <div className="absolute left-1/2 top-2 z-10 h-4 w-20 -translate-x-1/2 rounded-full bg-ink" />
-              <div className="absolute inset-x-0 top-0 z-[5] flex h-12 items-end justify-center pb-1.5">
-                <span className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-ivory/90 mix-blend-luminosity">
-                  FitCheck · Try on
+              <div className="absolute inset-x-0 top-0 z-[8] flex h-12 items-end justify-between px-4 pb-1.5">
+                <span className="font-display text-[0.78rem] italic text-ink">
+                  FitCheck
+                </span>
+                <span className="text-[0.55rem] font-semibold uppercase tracking-[0.2em] text-muted">
+                  Your look
                 </span>
               </div>
 
               {/* result bar */}
               <motion.div
                 style={{ y: resultBarY, opacity: resultBarOpacity }}
-                className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between rounded-2xl bg-ink/80 px-4 py-3 backdrop-blur"
+                className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between rounded-2xl bg-ink/85 px-4 py-3 backdrop-blur"
               >
                 <div className="flex flex-col">
                   <span className="font-display text-sm italic text-ivory">
-                    Look 02 — The dress
+                    Everyday look
                   </span>
                   <span className="mt-0.5 flex items-center gap-1.5 text-[0.65rem] font-medium text-ivory/80">
                     <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-clay">
@@ -438,7 +444,7 @@ export function ScrollStory() {
                         />
                       </svg>
                     </span>
-                    Generated on you
+                    6 pieces · styled for you
                   </span>
                 </div>
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-ivory/15 text-ivory">
@@ -453,11 +459,11 @@ export function ScrollStory() {
                 </span>
               </motion.div>
 
-              {/* shimmer sweep while the AI "renders" */}
+              {/* shimmer sweep as the look snaps together */}
               <motion.div
                 aria-hidden
                 style={{ x: shimmerX }}
-                className="absolute inset-y-0 z-[6] w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-ivory/40 to-transparent"
+                className="absolute inset-y-0 z-[6] w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-paper/50 to-transparent"
               />
             </div>
           </motion.div>
@@ -493,7 +499,8 @@ export function ScrollStory() {
             <br /> before you buy.
           </h1>
           <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-muted sm:text-lg">
-            With an image of you and the clothing item, FitCheck generates a realistic try-on image within seconds.
+            Your closet is a beautiful mess. Scroll, and watch FitCheck turn it
+            into outfits you’ll actually wear.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
@@ -513,7 +520,9 @@ export function ScrollStory() {
               </a>
             </motion.span>
           </div>
-          
+          <p className="mt-5 text-xs text-muted">
+            No credit card required · Your photos stay private.
+          </p>
         </motion.div>
 
         {/* beat captions, centred at the top */}
@@ -521,22 +530,22 @@ export function ScrollStory() {
           p={p}
           window={[0.19, 0.25, 0.36, 0.43]}
           kicker="01 — Your digital wardrobe"
-          title="Add any clothing item. We'll organise it for you."
-          body=""
+          title="Every piece, snapped into place."
+          body="Upload what you own, or capture items from any store. Your whole closet, organised."
         />
         <Caption
           p={p}
           window={[0.47, 0.53, 0.72, 0.78]}
           kicker="02 — Mix & match"
           title="Style outfits in seconds."
-          body=""
+          body="Swap, flip, repeat — looks you'd never risk buying blind."
         />
         <Caption
           p={p}
           window={[0.84, 0.9, 2, 2]}
-          kicker="03 — Try it on"
-          title="Then see it on you."
-          body="One photo is all we need for our AI to render the whole outfit on your body."
+          kicker="03 — Your look"
+          title="It all comes together."
+          body="Every piece you saved, styled into one cohesive outfit — ready to wear, share, or shop."
           cta
         />
 
@@ -672,6 +681,73 @@ function StoryItem({
   );
 }
 
+/* ---------------------------------------------------- Outfit composition --- */
+
+/* The finale: the saved pieces arrange themselves into one styled flat-lay
+   inside the app — a tidy "look", never a faked person. Coordinates are
+   percentages of the phone screen; each piece eases in on a staggered window
+   as the scroll resolves. */
+type OutfitPieceDef = {
+  El: (props: { className?: string }) => React.ReactNode;
+  x: number;
+  y: number;
+  w: string;
+  r: number;
+  z: number;
+  win: [number, number];
+};
+
+const OUTFIT: OutfitPieceDef[] = [
+  { El: Hat, x: 27, y: 19, w: "32%", r: -8, z: 8, win: [0.945, 0.985] },
+  { El: Knit, x: 74, y: 30, w: "33%", r: 9, z: 6, win: [0.9, 0.94] },
+  { El: Coat, x: 46, y: 43, w: "50%", r: -4, z: 5, win: [0.89, 0.93] },
+  { El: Bag, x: 23, y: 59, w: "26%", r: -10, z: 7, win: [0.93, 0.97] },
+  { El: Jeans, x: 47, y: 67, w: "26%", r: -3, z: 4, win: [0.91, 0.95] },
+  { El: Sneaker, x: 69, y: 74, w: "42%", r: 6, z: 9, win: [0.92, 0.96] },
+];
+
+function OutfitComposition({ p }: { p: MotionValue<number> }) {
+  return (
+    <div className="absolute inset-0">
+      {OUTFIT.map((piece, i) => (
+        <OutfitPiece key={i} p={p} {...piece} />
+      ))}
+    </div>
+  );
+}
+
+function OutfitPiece({
+  p,
+  El,
+  x,
+  y,
+  w,
+  r,
+  z,
+  win,
+}: OutfitPieceDef & { p: MotionValue<number> }) {
+  const opacity = useTransform(p, [win[0], win[0] + 0.02], [0, 1]);
+  const ty = useTransform(p, win, [20, 0]);
+  const scale = useTransform(p, win, [0.8, 1]);
+
+  return (
+    <motion.div
+      style={{ left: `${x}%`, top: `${y}%`, width: w, x: "-50%", y: "-50%", zIndex: z }}
+      className="absolute"
+    >
+      <motion.div style={{ opacity, y: ty, scale, rotate: r }}>
+        <El className="h-auto w-full drop-shadow-[0_14px_24px_rgba(27,26,23,0.16)]" />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* Same composition, fully resolved — for the reduced-motion fallback. */
+function StaticOutfit() {
+  const done = useMotionValue(1);
+  return <OutfitComposition p={done} />;
+}
+
 /* --------------------------------------------------------- Ghost word --- */
 
 function GhostWord({
@@ -793,8 +869,8 @@ function StaticHero() {
           buy.
         </h1>
         <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-muted">
-          FitCheck turns your closet into a digital wardrobe, styles it, and
-          shows every outfit on you — before you ever check out.
+          FitCheck turns your closet into a digital wardrobe, then styles it into
+          cohesive outfits you’ll actually wear — before you ever check out.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
@@ -810,13 +886,44 @@ function StaticHero() {
             Explore features
           </a>
         </div>
-        <div className="relative mx-auto mt-14 aspect-[9/16] w-full max-w-[260px] overflow-hidden rounded-[2rem] border-[5px] border-ink shadow-[0_40px_80px_-40px_rgba(27,26,23,0.5)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/landing/tryon-result.jpg"
-            alt="AI try-on result preview"
-            className="h-full w-full object-cover"
-          />
+        <div className="relative mx-auto mt-14 aspect-[9/19] w-full max-w-[260px] overflow-hidden rounded-[2.4rem] border-[6px] border-ink bg-ivory shadow-[0_40px_80px_-40px_rgba(27,26,23,0.5)]">
+          <div className="absolute inset-0 bg-gradient-to-b from-paper to-ivory" />
+          <span
+            aria-hidden
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[3.4rem] italic leading-none text-clay/[0.07]"
+          >
+            the look
+          </span>
+          <StaticOutfit />
+          <div className="absolute left-1/2 top-2 z-10 h-4 w-20 -translate-x-1/2 rounded-full bg-ink" />
+          <div className="absolute inset-x-0 top-0 z-[8] flex h-12 items-end justify-between px-4 pb-1.5">
+            <span className="font-display text-[0.78rem] italic text-ink">
+              FitCheck
+            </span>
+            <span className="text-[0.55rem] font-semibold uppercase tracking-[0.2em] text-muted">
+              Your look
+            </span>
+          </div>
+          <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between rounded-2xl bg-ink/85 px-4 py-3 backdrop-blur">
+            <div className="flex flex-col">
+              <span className="font-display text-sm italic text-ivory">
+                Everyday look
+              </span>
+              <span className="mt-0.5 text-[0.65rem] font-medium text-ivory/80">
+                6 pieces · styled for you
+              </span>
+            </div>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-ivory/15 text-ivory">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path
+                  d="M12 20s-7-4.3-7-9.3A3.7 3.7 0 0 1 12 7.8 3.7 3.7 0 0 1 19 10.7c0 5-7 9.3-7 9.3Z"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </div>
         </div>
       </div>
     </section>
