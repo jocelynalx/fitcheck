@@ -28,13 +28,22 @@ GPT_IMAGE_MODEL = "gpt-image-2"
 _SIZE = "1024x1536"  # tall portrait — a full-length standing figure
 
 _TIMEOUT = httpx.Timeout(180.0, connect=15.0)
-_ITEM_TIMEOUT = 200.0  # hard cap so a hung provider call can't spin forever
+_MAX_ATTEMPTS = 2  # one automatic retry, so a transient hiccup isn't fatal
+# Hard cap so a hung provider call can't spin forever. Must exceed
+# _MAX_ATTEMPTS * the per-call read timeout, or a retry gets killed mid-flight.
+_ITEM_TIMEOUT = 400.0
 
 _GENDER_KEYS = {"male", "female", "neutral"}
 
 
 def configured() -> bool:
     return bool(settings.openai_api_key)
+
+
+def _describe(exc: Exception) -> str:
+    """A useful one-liner for an exception. httpx timeout errors stringify to an
+    empty message, so fall back to the class name (e.g. 'ReadTimeout')."""
+    return str(exc) or exc.__class__.__name__
 
 
 def normalize_gender(gender: str | None) -> str:
@@ -138,7 +147,7 @@ async def _generate_fit_model(photo_png: bytes, height: int, gender: str) -> byt
                 OPENAI_EDITS_URL, headers=headers, data=data, files=files
             )
     except httpx.RequestError as exc:
-        raise BodyModelError(f"Image model unreachable: {exc}") from exc
+        raise BodyModelError(f"Image model unreachable: {_describe(exc)}") from exc
     return _b64_from(response)
 
 
@@ -159,7 +168,7 @@ async def _generate_mannequin(gender: str) -> bytes:
                 OPENAI_GENERATIONS_URL, headers=headers, json=payload
             )
     except httpx.RequestError as exc:
-        raise BodyModelError(f"Image model unreachable: {exc}") from exc
+        raise BodyModelError(f"Image model unreachable: {_describe(exc)}") from exc
     return _b64_from(response)
 
 
@@ -177,25 +186,53 @@ _active: set[str] = set()
 async def _run_fit_model(
     token: str, user_id: str, model_id: str, original_url: str, height: int, gender: str
 ) -> None:
-    try:
-        original = await sb.download_bytes(original_url)
-        original_png = await asyncio.to_thread(to_png, original)
-        generated = await _generate_fit_model(original_png, height, gender)
-        url = await sb.upload_image(
-            token, "body-models", generated, "image/png", folder=user_id
-        )
-        await sb.update_body_model(
-            token, model_id, {"status": "ready", "generated_image_url": url}
-        )
-    except BodyModelError as exc:
-        log.error("Body model %s failed: %s", model_id, exc)
-        await _fail(token, model_id, _friendly_error(exc))
-    except sb.AuthError as exc:
-        log.error("Body model %s storage error: %s", model_id, exc)
-        await _fail(token, model_id, "Couldn't save your model — please retry.")
-    except Exception as exc:  # noqa: BLE001
-        log.error("Body model %s crashed: %s", model_id, exc)
-        await _fail(token, model_id, "Couldn't create your model — please retry.")
+    last_error: Exception | None = None
+    for attempt in range(1, _MAX_ATTEMPTS + 1):
+        try:
+            original = await sb.download_bytes(original_url)
+            original_png = await asyncio.to_thread(to_png, original)
+            generated = await _generate_fit_model(original_png, height, gender)
+            # The generation succeeded — make the save itself resilient too, so a
+            # blip uploading the finished image doesn't throw away the result.
+            url = await sb.upload_image(
+                token, "body-models", generated, "image/png", folder=user_id
+            )
+            await sb.update_body_model(
+                token, model_id, {"status": "ready", "generated_image_url": url}
+            )
+            return
+        except BodyModelError as exc:
+            last_error = exc
+            log.error(
+                "Body model %s attempt %s failed: %s",
+                model_id, attempt, _describe(exc),
+            )
+            if not exc.retryable:
+                break  # a safety/4xx rejection won't pass on retry
+        except sb.AuthError as exc:
+            last_error = exc
+            log.error(
+                "Body model %s attempt %s storage error: %s",
+                model_id, attempt, _describe(exc),
+            )
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+            log.error(
+                "Body model %s attempt %s crashed: %s",
+                model_id, attempt, _describe(exc),
+            )
+        if attempt < _MAX_ATTEMPTS:
+            await asyncio.sleep(2.0 * attempt)
+
+    await _fail(token, model_id, _final_message(last_error))
+
+
+def _final_message(exc: Exception | None) -> str:
+    if isinstance(exc, BodyModelError):
+        return _friendly_error(exc)
+    if isinstance(exc, sb.AuthError):
+        return "Couldn't save your model — please retry."
+    return "Couldn't create your model — please retry."
 
 
 async def _fail(token: str, model_id: str, message: str) -> None:
