@@ -344,7 +344,7 @@ export function ScrollStory() {
               className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-line bg-paper px-4 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-clay shadow-sm"
               style={{
                 left: "50%",
-                top: isDesktop ? "30%" : "36%",
+                top: isDesktop ? "85%" : "82%",
               }}
             >
               My digital wardrobe
