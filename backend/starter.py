@@ -1,10 +1,10 @@
-"""Starter capsule — example wardrobe pieces for the onboarding "use examples".
+"""Example wardrobe pieces for the onboarding "use examples".
 
 Each aesthetic has a fixed five-piece capsule. The garment images are
 pre-generated ONCE per (aesthetic | gender-style) by the `seed_assets.py` admin
 script and cached in the shared `starter_garments` table + `starter` bucket. At
 request time the wardrobe endpoint only reads that cache and copies it into the
-user's wardrobe as ready items — no user ever triggers a generation.
+user's wardrobe as ready items.
 """
 
 import asyncio
@@ -172,7 +172,7 @@ async def ensure_capsule(
 
 # ------------------------------------------------------- runtime (read-only) ---
 # At request time the wardrobe endpoint only READS the pre-seeded cache and
-# copies it into the user's wardrobe as ready items — it never generates.
+# copies it into the user's wardrobe as ready items, it never generates.
 
 
 def wardrobe_payload_from(garment: dict, user_id: str) -> dict:

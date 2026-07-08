@@ -24,16 +24,14 @@ export function DashboardHome() {
         </p>
       </section>
 
-      <section className="mt-10 grid gap-5 sm:grid-cols-2">
+      <section className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <Link
           href="/dashboard/wardrobe"
           className="group relative overflow-hidden rounded-3xl border border-line bg-ink p-8 text-ivory transition-shadow hover:shadow-[0_24px_60px_-40px_rgba(27,26,23,0.8)]"
         >
           <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-clay/30 blur-3xl" />
           <div className="relative">
-            <span className="inline-flex items-center rounded-full bg-ivory/10 px-3 py-1 text-xs uppercase tracking-[0.16em] text-ivory/80">
-              Your closet
-            </span>
+            
             <h2 className="mt-4 font-display text-2xl leading-snug">
               Open your wardrobe
             </h2>
@@ -52,11 +50,9 @@ export function DashboardHome() {
           className="group relative overflow-hidden rounded-3xl border border-line bg-paper p-8 transition-shadow hover:shadow-[0_24px_60px_-44px_rgba(27,26,23,0.5)]"
         >
           <div className="relative">
-            <span className="inline-flex items-center rounded-full bg-clay-soft px-3 py-1 text-xs uppercase tracking-[0.16em] text-clay">
-              Ready
-            </span>
+            
             <h2 className="mt-4 font-display text-2xl leading-snug text-ink">
-              Create a virtual try-on
+              Virtual try-on
             </h2>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
               Upload a photo of yourself and a clothing item, and see the outfit
@@ -64,6 +60,26 @@ export function DashboardHome() {
             </p>
             <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink">
               Start a try-on
+              <IconArrow />
+            </span>
+          </div>
+        </Link>
+
+        <Link
+          href="/dashboard/feed"
+          className="group relative overflow-hidden rounded-3xl border border-line bg-paper p-8 transition-shadow hover:shadow-[0_24px_60px_-44px_rgba(27,26,23,0.5)]"
+        >
+          <div className="relative">
+            
+            <h2 className="mt-4 font-display text-2xl leading-snug text-ink">
+              Browse the feed
+            </h2>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+              See what everyone else is styling, and share your own looks and
+              finds.
+            </p>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink">
+              Go to feed
               <IconArrow />
             </span>
           </div>
@@ -118,13 +134,6 @@ const FEATURES: Feature[] = [
     icon: <IconCompass />,
   },
   {
-    title: "Community Feed",
-    description:
-      "Discover outfits shared by others and gather inspiration for your next look.",
-    status: "Coming soon",
-    icon: <IconUsers />,
-  },
-  {
     title: "Outfit Planner",
     description: "Plan and organise outfits for the days and occasions ahead.",
     status: "Coming soon",
@@ -154,19 +163,6 @@ function IconCompass() {
         stroke="currentColor"
         strokeWidth="1.4"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-function IconUsers() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="9" cy="8" r="3" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.2a3 3 0 0 1 0 5.6M16.5 14.2A5.5 5.5 0 0 1 20.5 19"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
       />
     </svg>
   );

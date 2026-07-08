@@ -142,7 +142,7 @@ async def rename(
     body: UpdateIn,
     session: tuple[dict, str] = Depends(current_session),
 ):
-    """Rename a look. Only the name is editable — the render itself is fixed."""
+    """Rename a look. Only the name can be edited; the render itself is fixed."""
     _user, token = session
     name = body.name.strip()
     if not name:

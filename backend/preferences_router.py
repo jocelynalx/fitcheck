@@ -1,6 +1,6 @@
 """User preferences captured during onboarding (the style quiz).
 
-The frontend never talks to Supabase directly — it posts the quiz answers here,
+The frontend never talks to Supabase directly. It posts the quiz answers here,
 and the backend writes them to the `user_preferences` table using the caller's
 own JWT so Supabase row-level security scopes every write to that user.
 """

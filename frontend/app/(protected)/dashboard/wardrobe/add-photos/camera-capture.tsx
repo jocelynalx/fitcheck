@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type CameraTile = { id: string; previewUrl: string; status: string };
 
 /**
- * Full-screen in-app camera. Snap several garments in a row — each capture is
+ * Full-screen in-app camera. Snap several garments in a row, each capture is
  * handed back via onCapture (which uploads + guesses in the parent), and shows
  * up in the thumbnail strip. "Done" returns to the review screen.
  */

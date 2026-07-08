@@ -22,7 +22,6 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
             “Your virtual fitting room,{" "}
             <span className="italic text-clay-soft">reimagined.</span>”
           </p>
-          
         </div>
 
         <div className="relative flex items-center gap-6 text-xs uppercase tracking-[0.18em] text-ivory/50">

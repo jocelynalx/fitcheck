@@ -270,43 +270,6 @@ export function TryOnClient() {
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
                       <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    Look queued. We&apos;re styling it now.
-                  </p>
-                  <p className="mt-1 text-[0.7rem] leading-relaxed text-muted">
-                    It renders in the background and saves to your Outfits.
-                  </p>
-                  <Link
-                    href="/dashboard/outfits"
-                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-medium text-ivory transition-colors hover:bg-clay"
-                  >
-                    View on Outfits
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-                      <path d="M5 12h14m0 0-5-5m5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </Link>
-                </div>
-              )}
-            </div>
-
-              <button
-                type="button"
-                onClick={generate}
-                disabled={!canGenerate}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-ivory transition-colors hover:bg-clay disabled:cursor-not-allowed disabled:bg-ink/40"
-              >
-                {generating ? "Starting…" : "Generate look"}
-              </button>
-              {!modelReady && (
-                <p className="mt-2 text-center text-xs text-muted">Set up your fit model above to generate.</p>
-              )}
-              {error && <p className="mt-2 text-center text-xs text-clay-dark">{error}</p>}
-
-              {queued && (
-                <div className="mt-3 rounded-2xl border border-clay/30 bg-clay-soft/40 p-3.5 text-center">
-                  <p className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-clay-dark">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
-                      <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
                     Look queued — we&apos;re styling it now.
                   </p>
                   <p className="mt-1 text-[0.7rem] leading-relaxed text-muted">

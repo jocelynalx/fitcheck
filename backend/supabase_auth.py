@@ -2,7 +2,7 @@
 
 The backend is the only component that holds Supabase credentials and talks to
 GoTrue. It exchanges email/password and Google OAuth for tokens, which the
-router then stores in httpOnly cookies — tokens never reach the browser's JS.
+router then stores in httpOnly cookies. Tokens never reach the browser's JS.
 """
 
 import base64
@@ -165,7 +165,7 @@ def oauth_authorize_url(provider: str, redirect_to: str, code_challenge: str) ->
 
 # Beyond auth, the backend reads and writes the user's own rows through
 # Supabase's PostgREST API. We pass the caller's JWT as the bearer token, so
-# row-level security scopes every query to that user — no service-role key.
+# row-level security scopes every query to that user.
 
 
 def _rest_url(path: str) -> str:
@@ -445,6 +445,18 @@ async def _rest_patch(
     return rows[0] if isinstance(rows, list) and rows else None
 
 
+async def _rest_delete(access_token: str, table: str, params: dict) -> None:
+    try:
+        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
+            response = await client.delete(
+                _rest_url(table), headers=_headers(access_token), params=params
+            )
+    except httpx.RequestError as exc:
+        raise AuthError(_UNAVAILABLE, status=503) from exc
+    if response.status_code >= 400:
+        raise AuthError(_extract_error(response), status=response.status_code)
+
+
 # ------------------------------------------------------------- body models ---
 
 
@@ -531,6 +543,108 @@ async def delete_outfit(access_token: str, outfit_id: str) -> None:
         raise AuthError(_UNAVAILABLE, status=503) from exc
     if response.status_code >= 400:
         raise AuthError(_extract_error(response), status=response.status_code)
+
+
+# --------------------------------------------------------------- feed ---
+
+_COMMUNITY_BUCKET = "community"
+
+
+async def upload_community_image(
+    access_token: str, user_id: str, data: bytes, content_type: str
+) -> str:
+    """Store a feed post image in the user's folder; mirrors upload_wardrobe_image."""
+    return await upload_image(
+        access_token, _COMMUNITY_BUCKET, data, content_type, folder=user_id
+    )
+
+
+async def create_post(access_token: str, payload: dict) -> dict | None:
+    rows = await _rest_insert(access_token, "community_posts", payload)
+    return rows[0] if rows else None
+
+
+async def list_posts(
+    access_token: str, *, limit: int, before: str | None = None
+) -> list[dict]:
+    """Public feed, newest first. `before` is an ISO created_at cursor for
+    keyset pagination (cheaper than offset for a growing, publicly-read feed)."""
+    params: dict = {
+        "select": "*",
+        "order": "created_at.desc",
+        "limit": limit,
+    }
+    if before:
+        params["created_at"] = f"lt.{before}"
+    return await _rest_select(access_token, "community_posts", params)
+
+
+async def get_post(access_token: str, post_id: str) -> dict | None:
+    rows = await _rest_select(
+        access_token,
+        "community_posts",
+        {"id": f"eq.{post_id}", "select": "*", "limit": 1},
+    )
+    return rows[0] if rows else None
+
+
+async def delete_post(access_token: str, post_id: str) -> None:
+    """RLS scopes this delete to the post's own author."""
+    await _rest_delete(access_token, "community_posts", {"id": f"eq.{post_id}"})
+
+
+async def list_my_likes(
+    access_token: str, user_id: str, post_ids: list[str]
+) -> set[str]:
+    """Which of `post_ids` has the caller liked? Merged onto GET /feed/posts
+    without a join."""
+    if not post_ids:
+        return set()
+    joined = ",".join(post_ids)
+    rows = await _rest_select(
+        access_token,
+        "post_likes",
+        {
+            "user_id": f"eq.{user_id}",
+            "post_id": f"in.({joined})",
+            "select": "post_id",
+        },
+    )
+    return {row["post_id"] for row in rows}
+
+
+async def like_post(access_token: str, user_id: str, post_id: str) -> None:
+    """Insert own like row. The unique (post_id, user_id) constraint turns a
+    double-tap into a 409, which the router treats as a no-op success."""
+    await _rest_insert(
+        access_token, "post_likes", {"post_id": post_id, "user_id": user_id}
+    )
+
+
+async def unlike_post(access_token: str, user_id: str, post_id: str) -> None:
+    await _rest_delete(
+        access_token,
+        "post_likes",
+        {"post_id": f"eq.{post_id}", "user_id": f"eq.{user_id}"},
+    )
+
+
+async def list_comments(access_token: str, post_id: str) -> list[dict]:
+    return await _rest_select(
+        access_token,
+        "post_comments",
+        {"post_id": f"eq.{post_id}", "select": "*", "order": "created_at.asc"},
+    )
+
+
+async def create_comment(access_token: str, payload: dict) -> dict | None:
+    rows = await _rest_insert(access_token, "post_comments", payload)
+    return rows[0] if rows else None
+
+
+async def delete_comment(access_token: str, comment_id: str) -> None:
+    """RLS scopes this delete to the comment's own author."""
+    await _rest_delete(access_token, "post_comments", {"id": f"eq.{comment_id}"})
 
 
 # ----------------------------------------------------- shared asset caches ---

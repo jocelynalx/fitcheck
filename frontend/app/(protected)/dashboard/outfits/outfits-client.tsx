@@ -9,7 +9,10 @@ import {
   renameOutfit,
   type Outfit,
 } from "@/lib/outfits";
+import { shareOutfitToFeed } from "@/lib/feed";
 import { ImageLightbox } from "@/app/components/image-lightbox";
+import { CardMenu } from "@/app/components/card-menu";
+import { DeleteConfirm } from "@/app/components/delete-confirm";
 
 export function OutfitsClient() {
   const [outfits, setOutfits] = useState<Outfit[] | null>(null);
@@ -174,13 +177,12 @@ function OutfitCard({
   onRename: (name: string) => void;
   onDelete: () => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(outfit.name);
   const [confirming, setConfirming] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   function startRename() {
-    setMenuOpen(false);
     setDraft(outfit.name);
     setEditing(true);
   }
@@ -210,18 +212,55 @@ function OutfitCard({
         </button>
 
         <CardMenu
-          open={menuOpen}
-          onToggle={() => setMenuOpen((v) => !v)}
-          onClose={() => setMenuOpen(false)}
-          onRename={startRename}
-          onDelete={() => {
-            setMenuOpen(false);
-            setConfirming(true);
-          }}
+          items={[
+            {
+              label: "Rename",
+              onClick: startRename,
+              icon: (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path d="M4 20h4l10-10-4-4L4 16v4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                  <path d="M13.5 6.5l4 4" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+              ),
+            },
+            {
+              label: "Share to feed",
+              onClick: () => setSharing(true),
+              icon: (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <circle cx="6" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+                  <circle cx="17" cy="6" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+                  <circle cx="17" cy="18" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M8 11l7-4M8 13l7 4" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+              ),
+            },
+            {
+              label: "Delete",
+              onClick: () => setConfirming(true),
+              variant: "danger",
+              icon: (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path d="M5 7h14M10 7V5h4v2M6 7l1 13h10l1-13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ),
+            },
+          ]}
         />
 
         {confirming && (
-          <DeleteConfirm onConfirm={onDelete} onCancel={() => setConfirming(false)} />
+          <DeleteConfirm
+            title="Delete this look?"
+            onConfirm={onDelete}
+            onCancel={() => setConfirming(false)}
+          />
+        )}
+
+        {sharing && (
+          <ShareToFeedModal
+            outfit={outfit}
+            onClose={() => setSharing(false)}
+          />
         )}
 
         <div className="px-3 py-2.5">
@@ -270,7 +309,11 @@ function OutfitCard({
     return (
       <div className="relative flex aspect-[3/4] flex-col items-center justify-center gap-3 rounded-3xl border border-clay/30 bg-clay-soft/30 p-4 text-center">
         {confirming ? (
-          <DeleteConfirm onConfirm={onDelete} onCancel={() => setConfirming(false)} />
+          <DeleteConfirm
+            title="Delete this look?"
+            onConfirm={onDelete}
+            onCancel={() => setConfirming(false)}
+          />
         ) : (
           <>
             <p className="text-xs text-clay-dark">{outfit.error ?? "This look didn't render."}</p>
@@ -306,106 +349,86 @@ function OutfitCard({
   );
 }
 
-/* --------------------------------------------------------- Card menu/confirm */
+/* ------------------------------------------------------------ Share modal */
 
-function CardMenu({
-  open,
-  onToggle,
+function ShareToFeedModal({
+  outfit,
   onClose,
-  onRename,
-  onDelete,
 }: {
-  open: boolean;
-  onToggle: () => void;
+  outfit: Outfit;
   onClose: () => void;
-  onRename: () => void;
-  onDelete: () => void;
 }) {
-  return (
-    <div className="absolute left-2 top-2" onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-label="Outfit options"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className="grid h-8 w-8 place-items-center rounded-full bg-ink/55 text-ivory opacity-80 backdrop-blur transition-opacity hover:bg-ink/70 hover:opacity-100"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-          <circle cx="12" cy="5" r="1.6" />
-          <circle cx="12" cy="12" r="1.6" />
-          <circle cx="12" cy="19" r="1.6" />
-        </svg>
-      </button>
-      {open && (
-        <>
-          <div className="fixed inset-0 z-10" onClick={onClose} />
-          <div
-            role="menu"
-            className="absolute left-0 top-9 z-20 w-32 overflow-hidden rounded-xl border border-line bg-paper py-1 shadow-[0_16px_40px_-24px_rgba(27,26,23,0.6)]"
-          >
-            <button
-              type="button"
-              role="menuitem"
-              onClick={onRename}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-ink hover:bg-ivory"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path d="M4 20h4l10-10-4-4L4 16v4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                <path d="M13.5 6.5l4 4" stroke="currentColor" strokeWidth="1.6" />
-              </svg>
-              Rename
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={onDelete}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-clay-dark hover:bg-clay-soft"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path d="M5 7h14M10 7V5h4v2M6 7l1 13h10l1-13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Delete
-            </button>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
+  const [caption, setCaption] = useState(outfit.name);
+  const [status, setStatus] = useState<"idle" | "sharing" | "shared">("idle");
+  const [error, setError] = useState<string | null>(null);
 
-function DeleteConfirm({
-  onConfirm,
-  onCancel,
-}: {
-  onConfirm: () => void;
-  onCancel: () => void;
-}) {
+  async function share() {
+    setStatus("sharing");
+    setError(null);
+    try {
+      await shareOutfitToFeed(outfit.id, caption);
+      setStatus("shared");
+    } catch (err) {
+      setStatus("idle");
+      setError(err instanceof Error ? err.message : "Couldn't share this look.");
+    }
+  }
+
   return (
     <div
       className="absolute inset-0 z-30 grid place-items-center bg-paper/95 p-4 text-center backdrop-blur-sm"
       onClick={(e) => e.stopPropagation()}
     >
-      <div>
-        <p className="text-sm font-medium text-ink">Delete this look?</p>
-        <p className="mt-1 text-xs text-muted">This can&apos;t be undone.</p>
-        <div className="mt-3 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="rounded-full bg-clay px-4 py-2 text-xs font-medium text-ivory transition-colors hover:bg-clay-dark"
-          >
-            Delete
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-full border border-line bg-paper px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-ivory"
-          >
-            Cancel
-          </button>
+      {status === "shared" ? (
+        <div>
+          <p className="text-sm font-medium text-ink">Shared to the feed!</p>
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <Link
+              href="/dashboard/feed"
+              className="rounded-full bg-ink px-4 py-2 text-xs font-medium text-ivory transition-colors hover:bg-clay"
+            >
+              View feed
+            </Link>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-line bg-paper px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-ivory"
+            >
+              Close
+            </button>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="w-full">
+          <p className="text-sm font-medium text-ink">Share to the community feed?</p>
+          <textarea
+            value={caption}
+            onChange={(e) => setCaption(e.target.value)}
+            maxLength={500}
+            rows={2}
+            placeholder="Add a caption…"
+            className="mt-2 w-full resize-none rounded-lg border border-line bg-ivory px-2 py-1.5 text-xs text-ink outline-none focus:border-clay"
+          />
+          {error && <p className="mt-1 text-xs text-clay-dark">{error}</p>}
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={share}
+              disabled={status === "sharing"}
+              className="rounded-full bg-ink px-4 py-2 text-xs font-medium text-ivory transition-colors hover:bg-clay disabled:opacity-60"
+            >
+              {status === "sharing" ? "Sharing…" : "Share"}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-line bg-paper px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-ivory"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

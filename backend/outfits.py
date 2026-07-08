@@ -56,7 +56,7 @@ def validate_combo(categories: list[str]) -> tuple[bool, list[str]]:
     if not categories:
         return False, ["Pick at least one item to try on."]
     if len(categories) > MAX_ITEMS:
-        errors.append(f"That's a lot — keep a look to {MAX_ITEMS} pieces or fewer.")
+        errors.append(f"Keep a look to {MAX_ITEMS} pieces or fewer.")
 
     for cat, limit in _LIMITS.items():
         if counts.get(cat, 0) > limit:
@@ -66,7 +66,7 @@ def validate_combo(categories: list[str]) -> tuple[bool, list[str]]:
             )
 
     if counts.get("Dresses", 0) and (counts.get("Tops", 0) or counts.get("Bottoms", 0)):
-        errors.append("A dress is a full look — drop the separate top or bottoms.")
+        errors.append("A dress is a full look. Drop the separate top or bottoms.")
 
     if not any(counts.get(cat, 0) for cat in _MAIN):
         errors.append("Add a main piece (a top, bottoms, dress or jacket).")
@@ -87,10 +87,9 @@ def _outfit_prompt(
         (it.get("name") or it.get("category") or "item") for it in items
     )
     # We keep the figure's identity (face/hair/skin/body) but deliberately
-    # RE-POSE it — a stylish editorial stance reads far better than the stiff,
-    # mundane straight-on pose the body model was generated in.
+    # RE-POSE it.
     pose = (
-        " Pose the figure in a relaxed, confident, editorial fashion stance — a "
+        " Pose the figure in a relaxed, confident, editorial fashion stance. A "
         "natural model pose with a little movement and attitude (for example "
         "weight shifted onto one leg, a hand resting easily, a slight turn of "
         "the shoulders) — not a stiff, flat, mundane front-facing stand. Show "
@@ -104,7 +103,7 @@ def _outfit_prompt(
         subject = (
             "Generate a realistic, photo-quality full-length image of the "
             "faceless fashion display MANNEQUIN (a smooth, matte, featureless "
-            "dress form — NOT a real human being) shown in the FIRST image "
+            "dress form, NOT a real human being) shown in the FIRST image "
             "wearing ALL of the clothing items shown in the following images "
             "together as a single, coherent outfit. Keep it a mannequin: "
             "preserve the same matte surface, simplified featureless face and "
@@ -119,8 +118,7 @@ def _outfit_prompt(
             "Keep the person's face, hair, skin tone and body shape unchanged."
         )
 
-    # A slightly more tailored silhouette flatters the figure and tests better
-    # with women — kept tasteful and true to each garment's real cut.
+    
     fit = ""
     if gender == "female":
         fit = (
@@ -307,10 +305,10 @@ async def _fail(token: str, outfit_id: str, message: str) -> None:
 def _friendly_error(exc: Exception) -> str:
     text = str(exc).lower()
     if "unreachable" in text or "timeout" in text or "timed out" in text:
-        return "The image service timed out — please try again."
+        return "The image service timed out. Please try again."
     if "safety" in text or "rejected" in text or "moderation" in text:
-        return "That combination was rejected — try different pieces."
-    return "Couldn't generate this look — please try again."
+        return "That combination was rejected. Try different pieces."
+    return "Couldn't generate this look. Please try again."
 
 
 def schedule_outfit(
@@ -344,7 +342,7 @@ def schedule_outfit(
             )
         except asyncio.TimeoutError:
             log.error("Outfit %s timed out", outfit_id)
-            await _fail(token, outfit_id, "This look took too long — please retry.")
+            await _fail(token, outfit_id, "This look took too long. Please retry.")
         finally:
             _active.discard(outfit_id)
 

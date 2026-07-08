@@ -1,5 +1,4 @@
-"""Authentication routes. The frontend never sees Supabase or raw tokens — it
-only talks to these endpoints, and the session lives in httpOnly cookies."""
+"""Authentication routes"""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -17,7 +16,7 @@ PKCE_MAX_AGE = 60 * 10  # 10 minutes
 class NotAuthenticated(HTTPException):
     """Raised when no valid session can be resolved. A dedicated handler clears
     the stale session cookies so the browser stops re-sending a dead session
-    (otherwise the frontend bounces between /login and /dashboard forever)."""
+    (otherwise frontend bounces between /login and /dashboard forever)."""
 
     def __init__(self, detail: str = "Not authenticated"):
         super().__init__(status_code=401, detail=detail)
@@ -26,7 +25,6 @@ class NotAuthenticated(HTTPException):
 async def not_authenticated_handler(
     _request: Request, exc: NotAuthenticated
 ) -> JSONResponse:
-    # Build the response ourselves so the Set-Cookie deletions actually ship.
     response = JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
     _clear_session_cookies(response)
     return response
@@ -97,7 +95,6 @@ async def current_session(request: Request, response: Response) -> tuple[dict, s
             if user:
                 return user, token
 
-    # The handler for NotAuthenticated clears the cookies on the outgoing response
     raise NotAuthenticated()
 
 

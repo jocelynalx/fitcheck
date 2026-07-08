@@ -41,7 +41,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard/wardrobe", label: "Wardrobe", icon: <IconHanger /> },
   { href: "/dashboard/try-on", label: "Virtual Try-On", icon: <IconSparkle /> },
   { href: "/dashboard/outfits", label: "Outfits", icon: <IconLayers /> },
-  { href: "/dashboard/feed", label: "Community", icon: <IconUsers />, soon: true },
+  { href: "/dashboard/feed", label: "Community", icon: <IconUsers /> },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
