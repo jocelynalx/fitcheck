@@ -8,12 +8,14 @@ import { fetchBodyModel } from "@/lib/body-model";
 type Summary = {
   items: number;
   processing: number;
-  bodyModel: "ready" | "processing" | "mannequin" | "none";
+  bodyModel: "ready" | "processing" | "failed" | "mannequin" | "none";
 };
 
 /**
  * Final onboarding screen. Marks onboarding complete on mount and shows a
- * summary of what the user set up, with a CTA into their first try-on.
+ * summary of what the user set up. Anything still generating in the background
+ * (their fit model, wardrobe cut-outs) is polled and revealed live here, so the
+ * user never had to sit and wait on the previous step.
  */
 export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void }) {
   const router = useRouter();
@@ -22,7 +24,9 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
   useEffect(() => {
     onMarkComplete();
     let active = true;
-    (async () => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    async function load() {
       const [itemsRes, model] = await Promise.all([
         fetchItems().catch(() => ({ items: [] })),
         fetchBodyModel().catch(() => null),
@@ -35,22 +39,34 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
           ? "mannequin"
           : model.status === "ready"
             ? "ready"
-            : "processing";
-      setSummary({
-        items: items.length,
-        processing: items.filter((i) => i.status === "processing").length,
-        bodyModel,
-      });
-    })();
+            : model.status === "failed"
+              ? "failed"
+              : "processing";
+      const processing = items.filter((i) => i.status === "processing").length;
+      setSummary({ items: items.length, processing, bodyModel });
+
+      // Keep polling while anything is still rendering, so the model / cut-outs
+      // appear here the moment they finish.
+      if (active && (bodyModel === "processing" || processing > 0)) {
+        timer = setTimeout(load, 3000);
+      }
+    }
+    load();
+
     return () => {
       active = false;
+      if (timer) clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const modelProcessing = summary?.bodyModel === "processing";
+  const itemsProcessing = (summary?.processing ?? 0) > 0;
+
   const rows = [
     {
       label: "Wardrobe",
+      loading: itemsProcessing,
       value: summary
         ? summary.items === 0
           ? "No items yet"
@@ -61,16 +77,18 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
     },
     {
       label: "Body model",
+      loading: modelProcessing,
       value: summary
         ? {
             ready: "Your styling double is ready",
             processing: "Generating your model…",
+            failed: "You can set this up later",
             mannequin: "Using a mannequin",
             none: "Not set up",
           }[summary.bodyModel]
         : "…",
     },
-    { label: "First look", value: "Ready to create" },
+    { label: "First look", loading: false, value: "Ready to create" },
   ];
 
   return (
@@ -92,7 +110,12 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-4 px-5 py-4">
             <span className="text-sm text-muted">{row.label}</span>
-            <span className="text-sm font-medium text-ink">{row.value}</span>
+            <span className="flex items-center gap-2 text-sm font-medium text-ink">
+              {row.loading && (
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-clay" />
+              )}
+              {row.value}
+            </span>
           </div>
         ))}
       </div>

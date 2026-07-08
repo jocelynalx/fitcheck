@@ -25,7 +25,11 @@ _SIZE = "1024x1536"
 
 _TIMEOUT = httpx.Timeout(220.0, connect=15.0)
 _GEMINI_TIMEOUT = httpx.Timeout(30.0, connect=10.0)
-_ITEM_TIMEOUT = 240.0
+_MAX_ATTEMPTS = 2  # one automatic retry so a transient image-API blip isn't fatal
+# Hard cap on a single look. Must exceed _MAX_ATTEMPTS * the per-call read
+# timeout, or a retry gets killed mid-flight and a transient hiccup becomes a
+# permanent failure.
+_ITEM_TIMEOUT = 470.0
 
 # How many garments a single look may carry (also bounded by the combo rules).
 MAX_ITEMS = 6
@@ -173,7 +177,7 @@ async def generate_outfit_image(
                 OPENAI_EDITS_URL, headers=headers, data=data, files=files
             )
     except httpx.RequestError as exc:
-        raise RuntimeError(f"Image model unreachable: {exc}") from exc
+        raise RuntimeError(f"Image model unreachable: {_describe(exc)}") from exc
     if response.status_code >= 400:
         detail = "Could not generate your look."
         try:
@@ -251,6 +255,22 @@ _tasks: set[asyncio.Task] = set()
 _active: set[str] = set()
 
 
+def _describe(exc: Exception) -> str:
+    """A useful one-liner for an exception. httpx timeout errors stringify to an
+    empty message, so fall back to the class name (e.g. 'ReadTimeout')."""
+    return str(exc) or exc.__class__.__name__
+
+
+def _retryable(exc: Exception) -> bool:
+    """Only retry transient failures: a transport/timeout error, or a 5xx from
+    the image API. A 4xx (e.g. a safety rejection) won't pass on retry."""
+    text = str(exc).lower()
+    if any(w in text for w in ("unreachable", "timeout", "timed out")):
+        return True
+    head = text.split(":", 1)[0].strip()
+    return head.isdigit() and head.startswith("5")
+
+
 async def _run_outfit(
     token: str,
     user_id: str,
@@ -261,36 +281,48 @@ async def _run_outfit(
     is_mannequin: bool,
     gender: str,
 ) -> None:
-    try:
-        body_raw = await sb.download_bytes(body_url)
-        body_png = await asyncio.to_thread(to_png, body_raw)
+    last_error: Exception | None = None
+    for attempt in range(1, _MAX_ATTEMPTS + 1):
+        try:
+            body_raw = await sb.download_bytes(body_url)
+            body_png = await asyncio.to_thread(to_png, body_raw)
 
-        garment_pngs: list[bytes] = []
-        for it in items:
-            url = it.get("image_url") or it.get("original_image_url")
-            if not url:
-                continue
-            raw = await sb.download_bytes(url)
-            garment_pngs.append(await asyncio.to_thread(to_png, raw))
-        if not garment_pngs:
-            raise RuntimeError("None of the selected items had a usable image.")
+            garment_pngs: list[bytes] = []
+            for it in items:
+                url = it.get("image_url") or it.get("original_image_url")
+                if not url:
+                    continue
+                raw = await sb.download_bytes(url)
+                garment_pngs.append(await asyncio.to_thread(to_png, raw))
+            if not garment_pngs:
+                raise RuntimeError("None of the selected items had a usable image.")
 
-        # Generate the look and name it concurrently.
-        image, name = await asyncio.gather(
-            generate_outfit_image(
-                body_png, garment_pngs, items, note, is_mannequin, gender
-            ),
-            name_outfit(items),
-        )
-        url = await sb.upload_image(
-            token, "try-ons", image, "image/png", folder=user_id
-        )
-        await sb.update_outfit(
-            token, outfit_id, {"status": "ready", "image_url": url, "name": name}
-        )
-    except Exception as exc:  # noqa: BLE001
-        log.error("Outfit %s failed: %s", outfit_id, exc)
-        await _fail(token, outfit_id, _friendly_error(exc))
+            # Generate the look and name it concurrently.
+            image, name = await asyncio.gather(
+                generate_outfit_image(
+                    body_png, garment_pngs, items, note, is_mannequin, gender
+                ),
+                name_outfit(items),
+            )
+            url = await sb.upload_image(
+                token, "try-ons", image, "image/png", folder=user_id
+            )
+            await sb.update_outfit(
+                token, outfit_id, {"status": "ready", "image_url": url, "name": name}
+            )
+            return
+        except Exception as exc:  # noqa: BLE001
+            last_error = exc
+            log.error(
+                "Outfit %s attempt %s failed: %s",
+                outfit_id, attempt, _describe(exc),
+            )
+            if not _retryable(exc):
+                break
+            if attempt < _MAX_ATTEMPTS:
+                await asyncio.sleep(2.0 * attempt)
+
+    await _fail(token, outfit_id, _friendly_error(last_error or RuntimeError()))
 
 
 async def _fail(token: str, outfit_id: str, message: str) -> None:

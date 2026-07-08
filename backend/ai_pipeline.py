@@ -31,15 +31,27 @@ GEMINI_URL = (
 OPENAI_EDITS_URL = "https://api.openai.com/v1/images/edits"
 
 _GEMINI_TIMEOUT = httpx.Timeout(45.0, connect=15.0)
-_OPENAI_TIMEOUT = httpx.Timeout(90.0, connect=15.0)
+# gpt-image-2 cut-out edits are genuinely slow — measured at ~50-85s for a
+# single plain garment uncontended, and detailed garments under any contention
+# run longer. The old 90s read timeout cut otherwise-valid generations off and
+# surfaced them as "Image model unreachable"; give a single call generous room
+# (lowering quality does NOT speed this model up, so a real timeout is the only
+# safe lever).
+_OPENAI_TIMEOUT = httpx.Timeout(180.0, connect=15.0)
 
-# How many photos process at once. This is a throttle to stay within the AI
-# providers' rate limits and keep memory in check — not an account limit.
-_MAX_CONCURRENT = 4
+# How many photos process at once. Kept low on purpose: a single gpt-image-2
+# cut-out edit already takes ~50s, and running several at once makes each one
+# slower (they contend for the same image-API bandwidth), which is exactly what
+# pushed calls past their timeout and surfaced as "Image model unreachable". A
+# small pool means each edit gets full bandwidth and reliably finishes on the
+# first try — we trade a little throughput for far fewer failures.
+_MAX_CONCURRENT = 2
 _RETRIES = 2
 # Hard cap on a single item: it must reach 'ready' or 'failed' within this many
-# seconds, so a hung/slow call can never leave a card spinning forever.
-_ITEM_TIMEOUT = 150.0
+# seconds, so a hung/slow call can never leave a card spinning forever. It must
+# comfortably exceed _RETRIES * the per-call read timeout, otherwise a retry is
+# killed mid-flight and a transient hiccup becomes a permanent failure.
+_ITEM_TIMEOUT = 400.0
 
 # --- taxonomy (kept in sync with the frontend constants) --------------------
 CATEGORIES = ["Tops", "Bottoms", "Outerwear", "Dresses", "Footwear", "Accessories"]
@@ -65,6 +77,13 @@ class PipelineError(Exception):
 
 def configured() -> bool:
     return bool(settings.gemini_api_key and settings.openai_api_key)
+
+
+def _describe(exc: Exception) -> str:
+    """A useful one-liner for an exception. httpx timeout errors stringify to an
+    empty message, so fall back to the class name (e.g. 'ReadTimeout') — that
+    blank "Image model unreachable:" log line otherwise tells us nothing."""
+    return str(exc) or exc.__class__.__name__
 
 
 # ----------------------------------------------------------------- prompts ---
@@ -157,7 +176,7 @@ async def _gemini_json(prompt: str, image: bytes) -> dict:
                 GEMINI_URL, params={"key": settings.gemini_api_key}, json=body
             )
     except httpx.RequestError as exc:
-        raise PipelineError(f"Gemini unreachable: {exc}") from exc
+        raise PipelineError(f"Gemini unreachable: {_describe(exc)}") from exc
     if response.status_code >= 400:
         raise PipelineError(
             f"Gemini error {response.status_code}: {response.text[:300]}",
@@ -226,7 +245,7 @@ async def extract_garment(image: bytes, item_type: str) -> bytes:
                 OPENAI_EDITS_URL, headers=headers, data=data, files=files
             )
     except httpx.RequestError as exc:
-        raise PipelineError(f"Image model unreachable: {exc}") from exc
+        raise PipelineError(f"Image model unreachable: {_describe(exc)}") from exc
     if response.status_code >= 400:
         # 4xx (bad request, safety rejection) won't pass on retry; only retry
         # rate limits and server-side errors.

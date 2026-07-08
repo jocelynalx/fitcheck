@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { API_URL } from "@/lib/api";
 import { Logo } from "@/app/components/logo";
@@ -19,6 +20,7 @@ function genderFromPref(pref?: string): string {
 
 export function OnboardingClient() {
   const router = useRouter();
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState<Stage>("quiz");
   const [answers, setAnswers] = useState<QuizAnswers>({});
@@ -65,7 +67,9 @@ export function OnboardingClient() {
 
   function goTo(next: Stage) {
     setStage(next);
-    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+    // The shell is fixed-height with an internal scroll area, so reset that
+    // rather than the window when moving between steps.
+    scrollRef.current?.scrollTo({ top: 0 });
   }
 
   async function markComplete() {
@@ -89,18 +93,28 @@ export function OnboardingClient() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-screen place-items-center bg-ivory">
+      <div className="grid h-[100dvh] place-items-center bg-ivory">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-clay" />
       </div>
     );
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-ivory">
-      <div className="pointer-events-none absolute -right-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-clay/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-44 -left-28 h-[28rem] w-[28rem] rounded-full bg-clay/10 blur-3xl" />
+    <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-ivory">
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -right-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-clay/10 blur-3xl"
+        animate={{ x: [0, 18, 0], y: [0, 26, 0] }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-44 -left-28 h-[28rem] w-[28rem] rounded-full bg-clay/10 blur-3xl"
+        animate={{ x: [0, -14, 0], y: [0, -22, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+      />
 
-      <header className="relative flex items-center justify-between px-6 pt-7 sm:px-10">
+      <header className="relative flex shrink-0 items-center justify-between px-6 pt-5 sm:px-10 sm:pt-6">
         <Logo href="/dashboard" />
         {stage !== "complete" && (
           <button
@@ -113,30 +127,48 @@ export function OnboardingClient() {
         )}
       </header>
 
-      <div className="relative mt-6 px-6 sm:px-10">
+      <div className="relative mt-5 shrink-0 px-6 sm:px-10">
         <OnboardingProgress stage={stage} />
       </div>
 
-      <main className="relative flex flex-1 items-center justify-center px-6 py-10">
-        {stage === "quiz" && (
-          <QuizStep
-            initial={answers}
-            onComplete={(a) => {
-              setAnswers(a);
-              goTo("clothing");
-            }}
-          />
-        )}
-        {stage === "clothing" && (
-          <ClothingStep onContinue={() => goTo("body")} onBack={() => goTo("quiz")} />
-        )}
-        {stage === "body" && (
-          <BodyModelStep
-            defaultGender={genderFromPref(answers.gender_preference)}
-            onContinue={() => goTo("complete")}
-          />
-        )}
-        {stage === "complete" && <CompleteStep onMarkComplete={markComplete} />}
+      {/* Fixed-height shell: the page itself never scrolls. Content is centered
+          when it fits, and only this region scrolls if a step is taller than
+          the viewport. */}
+      <main className="relative min-h-0 flex-1">
+        <div ref={scrollRef} className="h-full overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center px-6 py-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={stage}
+                className="flex w-full justify-center"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.3, ease: [0.21, 0.65, 0.36, 1] }}
+              >
+                {stage === "quiz" && (
+                  <QuizStep
+                    initial={answers}
+                    onComplete={(a) => {
+                      setAnswers(a);
+                      goTo("clothing");
+                    }}
+                  />
+                )}
+                {stage === "clothing" && (
+                  <ClothingStep onContinue={() => goTo("body")} onBack={() => goTo("quiz")} />
+                )}
+                {stage === "body" && (
+                  <BodyModelStep
+                    defaultGender={genderFromPref(answers.gender_preference)}
+                    onContinue={() => goTo("complete")}
+                  />
+                )}
+                {stage === "complete" && <CompleteStep onMarkComplete={markComplete} />}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
       </main>
     </div>
   );
