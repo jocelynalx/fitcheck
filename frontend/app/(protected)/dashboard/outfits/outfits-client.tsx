@@ -359,6 +359,7 @@ function ShareToFeedModal({
   onClose: () => void;
 }) {
   const [caption, setCaption] = useState(outfit.name);
+  const [linkUrl, setLinkUrl] = useState("");
   const [status, setStatus] = useState<"idle" | "sharing" | "shared">("idle");
   const [error, setError] = useState<string | null>(null);
 
@@ -366,7 +367,7 @@ function ShareToFeedModal({
     setStatus("sharing");
     setError(null);
     try {
-      await shareOutfitToFeed(outfit.id, caption);
+      await shareOutfitToFeed(outfit.id, caption, linkUrl);
       setStatus("shared");
     } catch (err) {
       setStatus("idle");
@@ -408,6 +409,13 @@ function ShareToFeedModal({
             rows={2}
             placeholder="Add a caption…"
             className="mt-2 w-full resize-none rounded-lg border border-line bg-ivory px-2 py-1.5 text-xs text-ink outline-none focus:border-clay"
+          />
+          <input
+            type="url"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            placeholder="Shop link (optional)"
+            className="mt-2 w-full rounded-lg border border-line bg-ivory px-2 py-1.5 text-xs text-ink outline-none focus:border-clay"
           />
           {error && <p className="mt-1 text-xs text-clay-dark">{error}</p>}
           <div className="mt-3 flex items-center justify-center gap-2">

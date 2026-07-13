@@ -41,11 +41,12 @@ export async function fetchFeed(
 export async function shareOutfitToFeed(
   outfitId: string,
   caption = "",
+  linkUrl = "",
 ): Promise<CommunityPost> {
   const { post } = await apiRequest<{ post: CommunityPost }>("/feed/posts/share", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ outfit_id: outfitId, caption }),
+    body: JSON.stringify({ outfit_id: outfitId, caption, link_url: linkUrl }),
   });
   return post;
 }

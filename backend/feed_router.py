@@ -34,6 +34,7 @@ def _author_fields(user: dict) -> dict:
 class SharePostIn(BaseModel):
     outfit_id: str
     caption: str = ""
+    link_url: str | None = None
 
 
 class ManualPostIn(BaseModel):
@@ -96,6 +97,7 @@ async def share_outfit(
         **_author_fields(user),
         "image_url": outfit["image_url"],
         "caption": body.caption.strip()[:MAX_CAPTION] or None,
+        "link_url": (body.link_url or "").strip() or None,
         "source_outfit_id": outfit["id"],
     }
     try:
