@@ -85,61 +85,9 @@ export function DashboardHome() {
           </div>
         </Link>
       </section>
-
-      <section className="mt-12">
-        <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-          Coming to FitCheck
-        </h3>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <article
-              key={feature.title}
-              className="flex flex-col rounded-2xl border border-line bg-paper p-6"
-            >
-              <div className="flex items-center justify-between">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-clay-soft text-clay">
-                  {feature.icon}
-                </span>
-                <span className="rounded-full border border-line px-2.5 py-1 text-[0.65rem] font-medium uppercase tracking-wider text-muted">
-                  {feature.status}
-                </span>
-              </div>
-              <h4 className="mt-5 font-display text-lg text-ink">
-                {feature.title}
-              </h4>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                {feature.description}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
-
-type Feature = {
-  title: string;
-  description: string;
-  status: string;
-  icon: React.ReactNode;
-};
-
-const FEATURES: Feature[] = [
-  {
-    title: "Travel Outfit Advisor",
-    description:
-      "Get outfit recommendations tailored to your destination and the weather.",
-    status: "Coming soon",
-    icon: <IconCompass />,
-  },
-  {
-    title: "Outfit Planner",
-    description: "Plan and organise outfits for the days and occasions ahead.",
-    status: "Coming soon",
-    icon: <IconCalendar />,
-  },
-];
 
 function IconArrow() {
   return (
@@ -150,40 +98,6 @@ function IconArrow() {
         strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-function IconCompass() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="m15.5 8.5-2 5-5 2 2-5 5-2Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-function IconCalendar() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect
-        x="4"
-        y="5"
-        width="16"
-        height="15"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M4 9h16M8 3v4M16 3v4"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
       />
     </svg>
   );
