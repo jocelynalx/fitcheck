@@ -445,7 +445,6 @@ async def _rest_patch(
     return rows[0] if isinstance(rows, list) and rows else None
 
 
-<<<<<<< Updated upstream
 async def _rest_delete(access_token: str, table: str, params: dict) -> None:
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
@@ -458,8 +457,6 @@ async def _rest_delete(access_token: str, table: str, params: dict) -> None:
         raise AuthError(_extract_error(response), status=response.status_code)
 
 
-=======
->>>>>>> Stashed changes
 # ------------------------------------------------------------- body models ---
 
 
@@ -548,7 +545,6 @@ async def delete_outfit(access_token: str, outfit_id: str) -> None:
         raise AuthError(_extract_error(response), status=response.status_code)
 
 
-<<<<<<< Updated upstream
 # --------------------------------------------------------------- feed ---
 
 _COMMUNITY_BUCKET = "community"
@@ -651,8 +647,6 @@ async def delete_comment(access_token: str, comment_id: str) -> None:
     await _rest_delete(access_token, "post_comments", {"id": f"eq.{comment_id}"})
 
 
-=======
->>>>>>> Stashed changes
 # ----------------------------------------------------- shared asset caches ---
 
 

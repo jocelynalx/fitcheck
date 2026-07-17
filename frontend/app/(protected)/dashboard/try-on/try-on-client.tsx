@@ -122,13 +122,8 @@ export function TryOnClient() {
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-clay">Virtual try on</p>
         <h1 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">Style a look.</h1>
         <p className="mt-3 text-muted">
-<<<<<<< Updated upstream
           Pick pieces from your wardrobe. We&apos;ll dress your fit model and name the
           look for you. It renders in the background and saves to your{" "}
-=======
-          Pick pieces from your closet — we&apos;ll dress your fit model and name the
-          look. It renders in the background and saves to your{" "}
->>>>>>> Stashed changes
           <Link href="/dashboard/outfits" className="font-medium text-clay underline-offset-2 hover:underline">
             Outfits
           </Link>{" "}
@@ -224,11 +219,7 @@ export function TryOnClient() {
               </div>
 
               {selected.length === 0 ? (
-<<<<<<< Updated upstream
                 <p className="mt-2 text-xs text-muted">Tap pieces in your wardrobe to build a look.</p>
-=======
-                <p className="mt-2 text-xs text-muted">Tap pieces in your closet to build a look.</p>
->>>>>>> Stashed changes
               ) : (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {selected.map((item) => (
@@ -279,11 +270,7 @@ export function TryOnClient() {
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
                       <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-<<<<<<< Updated upstream
-                    Look queued. We&apos;re styling it now.
-=======
                     Look queued — we&apos;re styling it now.
->>>>>>> Stashed changes
                   </p>
                   <p className="mt-1 text-[0.7rem] leading-relaxed text-muted">
                     It renders in the background and saves to your Outfits.

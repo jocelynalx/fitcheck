@@ -1,5 +1,3 @@
-<<<<<<< Updated upstream
-=======
 """One-off admin script: pre-generate the shared mannequins + starter capsules.
 
 The request-serving app NEVER generates these — it only reads them. This script
@@ -19,7 +17,6 @@ Scope: 3 mannequins (female/male/neutral) + 6 aesthetics × 3 styles = 18
 five-piece capsules (~93 image generations on a full cold run).
 """
 
->>>>>>> Stashed changes
 import argparse
 import asyncio
 
@@ -35,10 +32,7 @@ def _token() -> str:
     if not settings.supabase_service_role_key:
         raise SystemExit(
             "Set SUPABASE_SERVICE_ROLE_KEY in backend/.env first "
-<<<<<<< Updated upstream
-=======
             "(Supabase dashboard → Settings → API → service_role key)."
->>>>>>> Stashed changes
         )
     if not settings.openai_api_key:
         raise SystemExit("Set the OpenAI API key in backend/.env first.")

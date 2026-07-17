@@ -41,11 +41,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard/wardrobe", label: "Wardrobe", icon: <IconHanger /> },
   { href: "/dashboard/try-on", label: "Virtual Try-On", icon: <IconSparkle /> },
   { href: "/dashboard/outfits", label: "Outfits", icon: <IconLayers /> },
-<<<<<<< Updated upstream
   { href: "/dashboard/feed", label: "Community", icon: <IconUsers /> },
-=======
-  { href: "/dashboard/feed", label: "Community", icon: <IconUsers />, soon: true },
->>>>>>> Stashed changes
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

@@ -67,13 +67,9 @@ export function OnboardingClient() {
 
   function goTo(next: Stage) {
     setStage(next);
-<<<<<<< Updated upstream
     // The shell is fixed-height with an internal scroll area, so reset that
     // rather than the window when moving between steps.
     scrollRef.current?.scrollTo({ top: 0 });
-=======
-    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
->>>>>>> Stashed changes
   }
 
   async function markComplete() {
@@ -87,7 +83,6 @@ export function OnboardingClient() {
     } catch {
       // Best effort — the user can still proceed.
     }
-<<<<<<< Updated upstream
   }
 
   async function skipAll() {
@@ -96,16 +91,6 @@ export function OnboardingClient() {
     router.refresh();
   }
 
-=======
-  }
-
-  async function skipAll() {
-    await markComplete();
-    router.replace("/dashboard");
-    router.refresh();
-  }
-
->>>>>>> Stashed changes
   if (!ready) {
     return (
       <div className="grid h-[100dvh] place-items-center bg-ivory">
@@ -115,7 +100,6 @@ export function OnboardingClient() {
   }
 
   return (
-<<<<<<< Updated upstream
     <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-ivory">
       <motion.div
         aria-hidden
@@ -129,11 +113,6 @@ export function OnboardingClient() {
         animate={{ x: [0, -14, 0], y: [0, -22, 0] }}
         transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
       />
-=======
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-ivory">
-      <div className="pointer-events-none absolute -right-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-clay/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-44 -left-28 h-[28rem] w-[28rem] rounded-full bg-clay/10 blur-3xl" />
->>>>>>> Stashed changes
 
       <header className="relative flex shrink-0 items-center justify-between px-6 pt-5 sm:px-10 sm:pt-6">
         <Logo href="/dashboard" />
@@ -148,7 +127,6 @@ export function OnboardingClient() {
         )}
       </header>
 
-<<<<<<< Updated upstream
       <div className="relative mt-5 shrink-0 px-6 sm:px-10">
         <OnboardingProgress stage={stage} />
       </div>
@@ -191,32 +169,6 @@ export function OnboardingClient() {
             </AnimatePresence>
           </div>
         </div>
-=======
-      <div className="relative mt-6 px-6 sm:px-10">
-        <OnboardingProgress stage={stage} />
-      </div>
-
-      <main className="relative flex flex-1 items-center justify-center px-6 py-10">
-        {stage === "quiz" && (
-          <QuizStep
-            initial={answers}
-            onComplete={(a) => {
-              setAnswers(a);
-              goTo("clothing");
-            }}
-          />
-        )}
-        {stage === "clothing" && (
-          <ClothingStep onContinue={() => goTo("body")} onBack={() => goTo("quiz")} />
-        )}
-        {stage === "body" && (
-          <BodyModelStep
-            defaultGender={genderFromPref(answers.gender_preference)}
-            onContinue={() => goTo("complete")}
-          />
-        )}
-        {stage === "complete" && <CompleteStep onMarkComplete={markComplete} />}
->>>>>>> Stashed changes
       </main>
     </div>
   );

@@ -2,10 +2,7 @@
 
 The frontend posts a full-body photo (or asks for a mannequin); the backend
 stores it, creates a `body_models` row, and runs generation in the background.
-<<<<<<< Updated upstream
-=======
 The client long-polls GET /body-model until the row is ready or failed.
->>>>>>> Stashed changes
 """
 
 import logging
@@ -40,11 +37,7 @@ def _require_ai() -> None:
         raise HTTPException(
             status_code=503,
             detail="Body model creation isn't configured yet. Add an OpenAI API "
-<<<<<<< Updated upstream
-            "key to the backend.",
-=======
             "key to the backend, or skip this step for now.",
->>>>>>> Stashed changes
         )
 
 
@@ -76,13 +69,8 @@ async def get_model(session: tuple[dict, str] = Depends(current_session)):
 async def update_details(
     body: DetailsIn, session: tuple[dict, str] = Depends(current_session)
 ):
-<<<<<<< Updated upstream
-    """Edit the height / body type of the current model in place. 
-    For a mannequin, switching body type also swaps to that
-=======
     """Edit the height / body type of the current model in place — no
     regeneration. For a mannequin, switching body type also swaps to that
->>>>>>> Stashed changes
     gender's cached mannequin image so the figure matches. The values are
     mirrored to `user_preferences` so future try-ons and generations reuse them."""
     user, token = session
@@ -198,13 +186,9 @@ async def generate(
 async def mannequin(
     body: MannequinIn, session: tuple[dict, str] = Depends(current_session)
 ):
-<<<<<<< Updated upstream
-    """Use a pre-seeded gender mannequin instead of a personal photo."""
-=======
     """Use a pre-seeded gender mannequin instead of a personal photo. This only
     reads the shared cache (seeded by `seed_assets.py`) — it never generates —
     so the user gets a ready model instantly."""
->>>>>>> Stashed changes
     user, token = session
     gender = bm.normalize_gender(body.gender)
     height = body.height_cm if body.height_cm else 170
@@ -216,11 +200,7 @@ async def mannequin(
     if not cached or not cached.get("image_url"):
         raise HTTPException(
             status_code=503,
-<<<<<<< Updated upstream
-            detail="Mannequins aren't ready yet. Please try again shortly or "
-=======
             detail="Mannequins aren't ready yet. Please try again shortly, or "
->>>>>>> Stashed changes
             "upload a full-body photo instead.",
         )
 
