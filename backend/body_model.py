@@ -1,9 +1,22 @@
+<<<<<<< Updated upstream
 """Body model creation.
 
 From a full-body photo plus height and gender, we render a full-length fit
 model of the same person, used in try-ons to approximate their proportions
 instead of a generic mannequin. When the user skips their photo we fall back to
 a gender mannequin that is generated once and cached in `mannequins` for reuse.
+=======
+"""Body model creation — a personalised AI "styling double".
+
+From a full-body photo plus height + gender we render a clean, full-length fit
+model of the same person, used in try-ons to approximate their proportions
+instead of a generic mannequin. When the user skips their photo we fall back to
+a gender mannequin that is generated once and cached in `mannequins` for reuse.
+
+Generation runs in the background (the same fire-and-forget pattern as
+`ai_pipeline`): the `body_models` row flips status processing -> ready/failed,
+and the frontend long-polls `GET /body-model` until it settles.
+>>>>>>> Stashed changes
 """
 
 import asyncio
@@ -24,10 +37,14 @@ GPT_IMAGE_MODEL = "gpt-image-2"
 _SIZE = "1024x1536"  # tall portrait — a full-length standing figure
 
 _TIMEOUT = httpx.Timeout(180.0, connect=15.0)
+<<<<<<< Updated upstream
 _MAX_ATTEMPTS = 2  # one automatic retry, so a transient hiccup isn't fatal
 # Hard cap so a hung provider call can't spin forever. Must exceed
 # _MAX_ATTEMPTS * the per-call read timeout, or a retry gets killed mid-flight.
 _ITEM_TIMEOUT = 400.0
+=======
+_ITEM_TIMEOUT = 200.0  # hard cap so a hung provider call can't spin forever
+>>>>>>> Stashed changes
 
 _GENDER_KEYS = {"male", "female", "neutral"}
 
@@ -36,12 +53,15 @@ def configured() -> bool:
     return bool(settings.openai_api_key)
 
 
+<<<<<<< Updated upstream
 def _describe(exc: Exception) -> str:
     """A useful one-liner for an exception. httpx timeout errors stringify to an
     empty message, so fall back to the class name (e.g. 'ReadTimeout')."""
     return str(exc) or exc.__class__.__name__
 
 
+=======
+>>>>>>> Stashed changes
 def normalize_gender(gender: str | None) -> str:
     """Map any gender answer onto the three mannequin buckets we cache."""
     g = (gender or "").strip().lower()
@@ -143,7 +163,11 @@ async def _generate_fit_model(photo_png: bytes, height: int, gender: str) -> byt
                 OPENAI_EDITS_URL, headers=headers, data=data, files=files
             )
     except httpx.RequestError as exc:
+<<<<<<< Updated upstream
         raise BodyModelError(f"Image model unreachable: {_describe(exc)}") from exc
+=======
+        raise BodyModelError(f"Image model unreachable: {exc}") from exc
+>>>>>>> Stashed changes
     return _b64_from(response)
 
 
@@ -164,7 +188,11 @@ async def _generate_mannequin(gender: str) -> bytes:
                 OPENAI_GENERATIONS_URL, headers=headers, json=payload
             )
     except httpx.RequestError as exc:
+<<<<<<< Updated upstream
         raise BodyModelError(f"Image model unreachable: {_describe(exc)}") from exc
+=======
+        raise BodyModelError(f"Image model unreachable: {exc}") from exc
+>>>>>>> Stashed changes
     return _b64_from(response)
 
 
@@ -182,6 +210,7 @@ _active: set[str] = set()
 async def _run_fit_model(
     token: str, user_id: str, model_id: str, original_url: str, height: int, gender: str
 ) -> None:
+<<<<<<< Updated upstream
     last_error: Exception | None = None
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         try:
@@ -229,6 +258,27 @@ def _final_message(exc: Exception | None) -> str:
     if isinstance(exc, sb.AuthError):
         return "Couldn't save your model — please retry."
     return "Couldn't create your model — please retry."
+=======
+    try:
+        original = await sb.download_bytes(original_url)
+        original_png = await asyncio.to_thread(to_png, original)
+        generated = await _generate_fit_model(original_png, height, gender)
+        url = await sb.upload_image(
+            token, "body-models", generated, "image/png", folder=user_id
+        )
+        await sb.update_body_model(
+            token, model_id, {"status": "ready", "generated_image_url": url}
+        )
+    except BodyModelError as exc:
+        log.error("Body model %s failed: %s", model_id, exc)
+        await _fail(token, model_id, _friendly_error(exc))
+    except sb.AuthError as exc:
+        log.error("Body model %s storage error: %s", model_id, exc)
+        await _fail(token, model_id, "Couldn't save your model — please retry.")
+    except Exception as exc:  # noqa: BLE001
+        log.error("Body model %s crashed: %s", model_id, exc)
+        await _fail(token, model_id, "Couldn't create your model — please retry.")
+>>>>>>> Stashed changes
 
 
 async def _fail(token: str, model_id: str, message: str) -> None:

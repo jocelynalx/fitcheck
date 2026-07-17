@@ -9,10 +9,14 @@ import {
   renameOutfit,
   type Outfit,
 } from "@/lib/outfits";
+<<<<<<< Updated upstream
 import { shareOutfitToFeed } from "@/lib/feed";
 import { ImageLightbox } from "@/app/components/image-lightbox";
 import { CardMenu } from "@/app/components/card-menu";
 import { DeleteConfirm } from "@/app/components/delete-confirm";
+=======
+import { ImageLightbox } from "@/app/components/image-lightbox";
+>>>>>>> Stashed changes
 
 export function OutfitsClient() {
   const [outfits, setOutfits] = useState<Outfit[] | null>(null);
@@ -102,7 +106,11 @@ export function OutfitsClient() {
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-clay">Your looks</p>
           <h1 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">Outfits.</h1>
           <p className="mt-3 text-muted">
+<<<<<<< Updated upstream
             Find every look you&apos;ve styled here.
+=======
+            Every look you&apos;ve styled, rendered on your fit model.
+>>>>>>> Stashed changes
             {readyCount > 0 ? ` ${readyCount} ready.` : ""}
           </p>
         </div>
@@ -122,7 +130,11 @@ export function OutfitsClient() {
       {processing && (
         <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-xs text-muted">
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-clay" />
+<<<<<<< Updated upstream
           Your look is still rendering. It&apos;ll appear here automatically.
+=======
+          A look is still rendering — it&apos;ll appear here automatically.
+>>>>>>> Stashed changes
         </p>
       )}
 
@@ -177,12 +189,22 @@ function OutfitCard({
   onRename: (name: string) => void;
   onDelete: () => void;
 }) {
+<<<<<<< Updated upstream
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(outfit.name);
   const [confirming, setConfirming] = useState(false);
   const [sharing, setSharing] = useState(false);
 
   function startRename() {
+=======
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(outfit.name);
+  const [confirming, setConfirming] = useState(false);
+
+  function startRename() {
+    setMenuOpen(false);
+>>>>>>> Stashed changes
     setDraft(outfit.name);
     setEditing(true);
   }
@@ -212,6 +234,7 @@ function OutfitCard({
         </button>
 
         <CardMenu
+<<<<<<< Updated upstream
           items={[
             {
               label: "Rename",
@@ -261,6 +284,20 @@ function OutfitCard({
             outfit={outfit}
             onClose={() => setSharing(false)}
           />
+=======
+          open={menuOpen}
+          onToggle={() => setMenuOpen((v) => !v)}
+          onClose={() => setMenuOpen(false)}
+          onRename={startRename}
+          onDelete={() => {
+            setMenuOpen(false);
+            setConfirming(true);
+          }}
+        />
+
+        {confirming && (
+          <DeleteConfirm onConfirm={onDelete} onCancel={() => setConfirming(false)} />
+>>>>>>> Stashed changes
         )}
 
         <div className="px-3 py-2.5">
@@ -309,11 +346,15 @@ function OutfitCard({
     return (
       <div className="relative flex aspect-[3/4] flex-col items-center justify-center gap-3 rounded-3xl border border-clay/30 bg-clay-soft/30 p-4 text-center">
         {confirming ? (
+<<<<<<< Updated upstream
           <DeleteConfirm
             title="Delete this look?"
             onConfirm={onDelete}
             onCancel={() => setConfirming(false)}
           />
+=======
+          <DeleteConfirm onConfirm={onDelete} onCancel={() => setConfirming(false)} />
+>>>>>>> Stashed changes
         ) : (
           <>
             <p className="text-xs text-clay-dark">{outfit.error ?? "This look didn't render."}</p>
@@ -349,6 +390,7 @@ function OutfitCard({
   );
 }
 
+<<<<<<< Updated upstream
 /* ------------------------------------------------------------ Share modal */
 
 function ShareToFeedModal({
@@ -375,11 +417,89 @@ function ShareToFeedModal({
     }
   }
 
+=======
+/* --------------------------------------------------------- Card menu/confirm */
+
+function CardMenu({
+  open,
+  onToggle,
+  onClose,
+  onRename,
+  onDelete,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+  onRename: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="absolute left-2 top-2" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label="Outfit options"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="grid h-8 w-8 place-items-center rounded-full bg-ink/55 text-ivory opacity-80 backdrop-blur transition-opacity hover:bg-ink/70 hover:opacity-100"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <circle cx="12" cy="5" r="1.6" />
+          <circle cx="12" cy="12" r="1.6" />
+          <circle cx="12" cy="19" r="1.6" />
+        </svg>
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={onClose} />
+          <div
+            role="menu"
+            className="absolute left-0 top-9 z-20 w-32 overflow-hidden rounded-xl border border-line bg-paper py-1 shadow-[0_16px_40px_-24px_rgba(27,26,23,0.6)]"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={onRename}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-ink hover:bg-ivory"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M4 20h4l10-10-4-4L4 16v4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="M13.5 6.5l4 4" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+              Rename
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={onDelete}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-clay-dark hover:bg-clay-soft"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M5 7h14M10 7V5h4v2M6 7l1 13h10l1-13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Delete
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function DeleteConfirm({
+  onConfirm,
+  onCancel,
+}: {
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+>>>>>>> Stashed changes
   return (
     <div
       className="absolute inset-0 z-30 grid place-items-center bg-paper/95 p-4 text-center backdrop-blur-sm"
       onClick={(e) => e.stopPropagation()}
     >
+<<<<<<< Updated upstream
       {status === "shared" ? (
         <div>
           <p className="text-sm font-medium text-ink">Shared to the feed!</p>
@@ -437,6 +557,28 @@ function ShareToFeedModal({
           </div>
         </div>
       )}
+=======
+      <div>
+        <p className="text-sm font-medium text-ink">Delete this look?</p>
+        <p className="mt-1 text-xs text-muted">This can&apos;t be undone.</p>
+        <div className="mt-3 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="rounded-full bg-clay px-4 py-2 text-xs font-medium text-ivory transition-colors hover:bg-clay-dark"
+          >
+            Delete
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-full border border-line bg-paper px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-ivory"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+>>>>>>> Stashed changes
     </div>
   );
 }
@@ -452,8 +594,13 @@ function EmptyOutfits() {
         </svg>
       </span>
       <p className="mt-4 max-w-xs text-sm text-muted">
+<<<<<<< Updated upstream
         You do not have any looks yet. 
         Style a look to see it appear here.
+=======
+        No looks yet. Head to the virtual try-on, pick a few pieces, and your styled
+        outfits will collect here.
+>>>>>>> Stashed changes
       </p>
       <Link
         href="/dashboard/try-on"

@@ -8,7 +8,10 @@ from auth_router import (
 )
 from body_model_router import router as body_model_router
 from config import settings
+<<<<<<< Updated upstream
 from feed_router import router as feed_router
+=======
+>>>>>>> Stashed changes
 from outfits_router import router as outfits_router
 from preferences_router import router as preferences_router
 from tryon_router import router as tryon_router
@@ -33,7 +36,10 @@ app.include_router(preferences_router)
 app.include_router(wardrobe_router)
 app.include_router(body_model_router)
 app.include_router(outfits_router)
+<<<<<<< Updated upstream
 app.include_router(feed_router)
+=======
+>>>>>>> Stashed changes
 
 
 @app.get("/")

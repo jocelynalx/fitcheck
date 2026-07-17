@@ -363,7 +363,11 @@ async def add_starter_capsule(
     """Copy a pre-seeded starter capsule into the wardrobe as ready items.
 
     This only READS the shared `starter_garments` cache (seeded once by
+<<<<<<< Updated upstream
     `seed_assets.py`) and copies it. No generation happens here, so the items
+=======
+    `seed_assets.py`) and copies it — no generation happens here, so the items
+>>>>>>> Stashed changes
     are ready instantly. Used by the onboarding "Use example pieces" option."""
     user, token = session
 
