@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAppUser } from "@/app/components/app-shell";
+import { fetchBodyModel } from "@/lib/body-model";
 
 export function DashboardHome() {
   const { user } = useAppUser();
@@ -9,6 +11,22 @@ export function DashboardHome() {
     user?.user_metadata?.full_name ?? user?.user_metadata?.name;
   const displayName =
     fullName?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "there";
+
+  const [needsBodyModel, setNeedsBodyModel] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchBodyModel()
+      .then((model) => {
+        if (active) setNeedsBodyModel(model === null);
+      })
+      .catch(() => {
+        /* if the check fails, just skip the prompt */
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-12">
@@ -23,6 +41,32 @@ export function DashboardHome() {
           This is your FitCheck dashboard.
         </p>
       </section>
+
+      {needsBodyModel && (
+        <Link
+          href="/profile"
+          className="group mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-clay/30 bg-clay-soft/40 p-6 transition-colors hover:border-clay/50"
+        >
+          <div className="flex items-center gap-4">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-clay-soft text-clay">
+              <IconPerson />
+            </span>
+            <div>
+              <h2 className="font-display text-lg text-ink">
+                Set up your body model
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Looks like you skipped this during onboarding. Add a photo or
+                pick a mannequin so you can start trying things on.
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-clay">
+            Set up now
+            <IconArrow />
+          </span>
+        </Link>
+      )}
 
       <section className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <Link
@@ -89,6 +133,19 @@ export function DashboardHome() {
   );
 }
 
+function IconPerson() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 function IconArrow() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
