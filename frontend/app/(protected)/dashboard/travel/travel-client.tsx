@@ -38,23 +38,28 @@ function minISODate(a: string, b: string): string {
   return a < b ? a : b;
 }
 
-const today = toISODate(new Date());
-// The furthest the forecast can reach, regardless of trip length.
-const maxForecastDate = addDays(today, MAX_DAYS_AHEAD);
+// Computed fresh on every call rather than cached at module load — a tab
+// left open across a day boundary would otherwise keep validating against
+// yesterday's "today" while the backend (which checks live) correctly moves
+// on, rejecting dates the stale frontend still thought were in range.
+function getToday(): string {
+  return toISODate(new Date());
+}
+function getMaxForecastDate(): string {
+  return addDays(getToday(), MAX_DAYS_AHEAD);
+}
 // The latest an end date can be for a given start: whichever is sooner, the
 // trip-length cap or the forecast horizon (a trip can start in range and
 // still run past it).
 function maxEndDate(start: string): string {
-  return minISODate(addDays(start, MAX_TRIP_DAYS - 1), maxForecastDate);
+  return minISODate(addDays(start, MAX_TRIP_DAYS - 1), getMaxForecastDate());
 }
 
-const defaultStart = addDays(today, 7);
-const defaultEnd = addDays(defaultStart, 3);
-
 export function TravelClient() {
+  const [today, setToday] = useState(getToday);
   const [destination, setDestination] = useState("");
-  const [startDate, setStartDate] = useState(defaultStart);
-  const [endDate, setEndDate] = useState(defaultEnd);
+  const [startDate, setStartDate] = useState(() => addDays(getToday(), 7));
+  const [endDate, setEndDate] = useState(() => addDays(addDays(getToday(), 7), 3));
   const [view, setView] = useState<TripView | null>(null);
   const [viewingTripId, setViewingTripId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -69,6 +74,20 @@ export function TravelClient() {
       .catch(() => active && setSavedTrips([]));
     return () => {
       active = false;
+    };
+  }, []);
+
+  // Re-sync "today" whenever the tab regains focus, so a page left open
+  // overnight doesn't keep showing yesterday's date bounds.
+  useEffect(() => {
+    function refresh() {
+      if (document.visibilityState === "visible") setToday(getToday());
+    }
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
     };
   }, []);
 
@@ -180,7 +199,7 @@ export function TravelClient() {
               type="date"
               value={startDate}
               min={today}
-              max={maxForecastDate}
+              max={getMaxForecastDate()}
               onChange={(event) => handleStartChange(event.target.value)}
               className="mt-1 w-full rounded-xl border border-line bg-paper px-4 py-3 text-sm text-ink outline-none transition focus:border-clay focus:ring-2 focus:ring-clay/20"
             />
