@@ -8,22 +8,14 @@ import { fetchBodyModel } from "@/lib/body-model";
 type Summary = {
   items: number;
   processing: number;
-<<<<<<< Updated upstream
   bodyModel: "ready" | "processing" | "failed" | "mannequin" | "none";
-=======
-  bodyModel: "ready" | "processing" | "mannequin" | "none";
->>>>>>> Stashed changes
 };
 
 /**
  * Final onboarding screen. Marks onboarding complete on mount and shows a
-<<<<<<< Updated upstream
  * summary of what the user set up. Anything still generating in the background
  * (their fit model, wardrobe cut-outs) is polled and revealed live here, so the
  * user never had to sit and wait on the previous step.
-=======
- * summary of what the user set up, with a CTA into their first try-on.
->>>>>>> Stashed changes
  */
 export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void }) {
   const router = useRouter();
@@ -32,13 +24,9 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
   useEffect(() => {
     onMarkComplete();
     let active = true;
-<<<<<<< Updated upstream
     let timer: ReturnType<typeof setTimeout> | null = null;
 
     async function load() {
-=======
-    (async () => {
->>>>>>> Stashed changes
       const [itemsRes, model] = await Promise.all([
         fetchItems().catch(() => ({ items: [] })),
         fetchBodyModel().catch(() => null),
@@ -51,7 +39,6 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
           ? "mannequin"
           : model.status === "ready"
             ? "ready"
-<<<<<<< Updated upstream
             : model.status === "failed"
               ? "failed"
               : "processing";
@@ -69,22 +56,10 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
     return () => {
       active = false;
       if (timer) clearTimeout(timer);
-=======
-            : "processing";
-      setSummary({
-        items: items.length,
-        processing: items.filter((i) => i.status === "processing").length,
-        bodyModel,
-      });
-    })();
-    return () => {
-      active = false;
->>>>>>> Stashed changes
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-<<<<<<< Updated upstream
   const modelProcessing = summary?.bodyModel === "processing";
   const itemsProcessing = (summary?.processing ?? 0) > 0;
 
@@ -92,11 +67,6 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
     {
       label: "Wardrobe",
       loading: itemsProcessing,
-=======
-  const rows = [
-    {
-      label: "Wardrobe",
->>>>>>> Stashed changes
       value: summary
         ? summary.items === 0
           ? "No items yet"
@@ -107,28 +77,18 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
     },
     {
       label: "Body model",
-<<<<<<< Updated upstream
       loading: modelProcessing,
-=======
->>>>>>> Stashed changes
       value: summary
         ? {
             ready: "Your styling double is ready",
             processing: "Generating your model…",
-<<<<<<< Updated upstream
             failed: "You can set this up later",
-=======
->>>>>>> Stashed changes
             mannequin: "Using a mannequin",
             none: "Not set up",
           }[summary.bodyModel]
         : "…",
     },
-<<<<<<< Updated upstream
     { label: "First look", loading: false, value: "Ready to create" },
-=======
-    { label: "First look", value: "Ready to create" },
->>>>>>> Stashed changes
   ];
 
   return (
@@ -142,11 +102,7 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
         You&apos;re all set.
       </h1>
       <p className="mx-auto mt-3 max-w-md text-muted">
-<<<<<<< Updated upstream
         Your studio is ready. Here&apos;s what you&apos;ve set up. Let&apos;s style your
-=======
-        Your studio is ready. Here&apos;s what you&apos;ve set up — let&apos;s style your
->>>>>>> Stashed changes
         first look.
       </p>
 
@@ -154,16 +110,12 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-4 px-5 py-4">
             <span className="text-sm text-muted">{row.label}</span>
-<<<<<<< Updated upstream
             <span className="flex items-center gap-2 text-sm font-medium text-ink">
               {row.loading && (
                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-clay" />
               )}
               {row.value}
             </span>
-=======
-            <span className="text-sm font-medium text-ink">{row.value}</span>
->>>>>>> Stashed changes
           </div>
         ))}
       </div>

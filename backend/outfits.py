@@ -25,15 +25,11 @@ _SIZE = "1024x1536"
 
 _TIMEOUT = httpx.Timeout(220.0, connect=15.0)
 _GEMINI_TIMEOUT = httpx.Timeout(30.0, connect=10.0)
-<<<<<<< Updated upstream
 _MAX_ATTEMPTS = 2  # one automatic retry so a transient image-API blip isn't fatal
 # Hard cap on a single look. Must exceed _MAX_ATTEMPTS * the per-call read
 # timeout, or a retry gets killed mid-flight and a transient hiccup becomes a
 # permanent failure.
 _ITEM_TIMEOUT = 470.0
-=======
-_ITEM_TIMEOUT = 240.0
->>>>>>> Stashed changes
 
 # How many garments a single look may carry (also bounded by the combo rules).
 MAX_ITEMS = 6
@@ -64,11 +60,7 @@ def validate_combo(categories: list[str]) -> tuple[bool, list[str]]:
     if not categories:
         return False, ["Pick at least one item to try on."]
     if len(categories) > MAX_ITEMS:
-<<<<<<< Updated upstream
         errors.append(f"Keep a look to {MAX_ITEMS} pieces or fewer.")
-=======
-        errors.append(f"That's a lot — keep a look to {MAX_ITEMS} pieces or fewer.")
->>>>>>> Stashed changes
 
     for cat, limit in _LIMITS.items():
         if counts.get(cat, 0) > limit:
@@ -78,11 +70,7 @@ def validate_combo(categories: list[str]) -> tuple[bool, list[str]]:
             )
 
     if counts.get("Dresses", 0) and (counts.get("Tops", 0) or counts.get("Bottoms", 0)):
-<<<<<<< Updated upstream
         errors.append("A dress is a full look. Drop the separate top or bottoms.")
-=======
-        errors.append("A dress is a full look — drop the separate top or bottoms.")
->>>>>>> Stashed changes
 
     if not any(counts.get(cat, 0) for cat in _MAIN):
         errors.append("Add a main piece (a top, bottoms, dress or jacket).")
@@ -103,16 +91,9 @@ def _outfit_prompt(
         (it.get("name") or it.get("category") or "item") for it in items
     )
     # We keep the figure's identity (face/hair/skin/body) but deliberately
-<<<<<<< Updated upstream
     # RE-POSE it.
     pose = (
         " Pose the figure in a relaxed, confident, editorial fashion stance. A "
-=======
-    # RE-POSE it — a stylish editorial stance reads far better than the stiff,
-    # mundane straight-on pose the body model was generated in.
-    pose = (
-        " Pose the figure in a relaxed, confident, editorial fashion stance — a "
->>>>>>> Stashed changes
         "natural model pose with a little movement and attitude (for example "
         "weight shifted onto one leg, a hand resting easily, a slight turn of "
         "the shoulders) — not a stiff, flat, mundane front-facing stand. Show "
@@ -126,11 +107,7 @@ def _outfit_prompt(
         subject = (
             "Generate a realistic, photo-quality full-length image of the "
             "faceless fashion display MANNEQUIN (a smooth, matte, featureless "
-<<<<<<< Updated upstream
             "dress form, NOT a real human being) shown in the FIRST image "
-=======
-            "dress form — NOT a real human being) shown in the FIRST image "
->>>>>>> Stashed changes
             "wearing ALL of the clothing items shown in the following images "
             "together as a single, coherent outfit. Keep it a mannequin: "
             "preserve the same matte surface, simplified featureless face and "
@@ -145,12 +122,7 @@ def _outfit_prompt(
             "Keep the person's face, hair, skin tone and body shape unchanged."
         )
 
-<<<<<<< Updated upstream
     
-=======
-    # A slightly more tailored silhouette flatters the figure and tests better
-    # with women — kept tasteful and true to each garment's real cut.
->>>>>>> Stashed changes
     fit = ""
     if gender == "female":
         fit = (
@@ -205,11 +177,7 @@ async def generate_outfit_image(
                 OPENAI_EDITS_URL, headers=headers, data=data, files=files
             )
     except httpx.RequestError as exc:
-<<<<<<< Updated upstream
         raise RuntimeError(f"Image model unreachable: {_describe(exc)}") from exc
-=======
-        raise RuntimeError(f"Image model unreachable: {exc}") from exc
->>>>>>> Stashed changes
     if response.status_code >= 400:
         detail = "Could not generate your look."
         try:
@@ -287,7 +255,6 @@ _tasks: set[asyncio.Task] = set()
 _active: set[str] = set()
 
 
-<<<<<<< Updated upstream
 def _describe(exc: Exception) -> str:
     """A useful one-liner for an exception. httpx timeout errors stringify to an
     empty message, so fall back to the class name (e.g. 'ReadTimeout')."""
@@ -304,8 +271,6 @@ def _retryable(exc: Exception) -> bool:
     return head.isdigit() and head.startswith("5")
 
 
-=======
->>>>>>> Stashed changes
 async def _run_outfit(
     token: str,
     user_id: str,
@@ -316,7 +281,6 @@ async def _run_outfit(
     is_mannequin: bool,
     gender: str,
 ) -> None:
-<<<<<<< Updated upstream
     last_error: Exception | None = None
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         try:
@@ -359,38 +323,6 @@ async def _run_outfit(
                 await asyncio.sleep(2.0 * attempt)
 
     await _fail(token, outfit_id, _friendly_error(last_error or RuntimeError()))
-=======
-    try:
-        body_raw = await sb.download_bytes(body_url)
-        body_png = await asyncio.to_thread(to_png, body_raw)
-
-        garment_pngs: list[bytes] = []
-        for it in items:
-            url = it.get("image_url") or it.get("original_image_url")
-            if not url:
-                continue
-            raw = await sb.download_bytes(url)
-            garment_pngs.append(await asyncio.to_thread(to_png, raw))
-        if not garment_pngs:
-            raise RuntimeError("None of the selected items had a usable image.")
-
-        # Generate the look and name it concurrently.
-        image, name = await asyncio.gather(
-            generate_outfit_image(
-                body_png, garment_pngs, items, note, is_mannequin, gender
-            ),
-            name_outfit(items),
-        )
-        url = await sb.upload_image(
-            token, "try-ons", image, "image/png", folder=user_id
-        )
-        await sb.update_outfit(
-            token, outfit_id, {"status": "ready", "image_url": url, "name": name}
-        )
-    except Exception as exc:  # noqa: BLE001
-        log.error("Outfit %s failed: %s", outfit_id, exc)
-        await _fail(token, outfit_id, _friendly_error(exc))
->>>>>>> Stashed changes
 
 
 async def _fail(token: str, outfit_id: str, message: str) -> None:
@@ -405,17 +337,10 @@ async def _fail(token: str, outfit_id: str, message: str) -> None:
 def _friendly_error(exc: Exception) -> str:
     text = str(exc).lower()
     if "unreachable" in text or "timeout" in text or "timed out" in text:
-<<<<<<< Updated upstream
         return "The image service timed out. Please try again."
     if "safety" in text or "rejected" in text or "moderation" in text:
         return "That combination was rejected. Try different pieces."
     return "Couldn't generate this look. Please try again."
-=======
-        return "The image service timed out — please try again."
-    if "safety" in text or "rejected" in text or "moderation" in text:
-        return "That combination was rejected — try different pieces."
-    return "Couldn't generate this look — please try again."
->>>>>>> Stashed changes
 
 
 def schedule_outfit(
@@ -449,11 +374,7 @@ def schedule_outfit(
             )
         except asyncio.TimeoutError:
             log.error("Outfit %s timed out", outfit_id)
-<<<<<<< Updated upstream
             await _fail(token, outfit_id, "This look took too long. Please retry.")
-=======
-            await _fail(token, outfit_id, "This look took too long — please retry.")
->>>>>>> Stashed changes
         finally:
             _active.discard(outfit_id)
 

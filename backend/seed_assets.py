@@ -1,25 +1,3 @@
-<<<<<<< Updated upstream
-=======
-"""One-off admin script: pre-generate the shared mannequins + starter capsules.
-
-The request-serving app NEVER generates these — it only reads them. This script
-generates them once and writes them to the shared `mannequins` /
-`starter_garments` tables + buckets using the Supabase service-role key (which
-bypasses RLS). It is idempotent: anything already present is skipped, so it is
-safe to re-run (e.g. to fill in a combo that failed).
-
-Setup: put SUPABASE_SERVICE_ROLE_KEY (Supabase dashboard → Settings → API) and
-the OpenAI key in backend/.env, then run with the venv:
-
-    ./venv/bin/python seed_assets.py                      # everything missing
-    ./venv/bin/python seed_assets.py --only mannequins
-    ./venv/bin/python seed_assets.py --only starters --aesthetic minimalist
-
-Scope: 3 mannequins (female/male/neutral) + 6 aesthetics × 3 styles = 18
-five-piece capsules (~93 image generations on a full cold run).
-"""
-
->>>>>>> Stashed changes
 import argparse
 import asyncio
 
@@ -35,10 +13,6 @@ def _token() -> str:
     if not settings.supabase_service_role_key:
         raise SystemExit(
             "Set SUPABASE_SERVICE_ROLE_KEY in backend/.env first "
-<<<<<<< Updated upstream
-=======
-            "(Supabase dashboard → Settings → API → service_role key)."
->>>>>>> Stashed changes
         )
     if not settings.openai_api_key:
         raise SystemExit("Set the OpenAI API key in backend/.env first.")

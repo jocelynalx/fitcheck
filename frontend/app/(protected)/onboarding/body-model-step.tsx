@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-<<<<<<< Updated upstream
 import { motion } from "framer-motion";
-=======
->>>>>>> Stashed changes
 import {
   BODY_GENDERS,
   type BodyModel,
@@ -12,10 +9,6 @@ import {
   fetchBodyModel,
   generateBodyModel,
 } from "@/lib/body-model";
-<<<<<<< Updated upstream
-=======
-import { StatusFeed, type FeedEvent } from "./status-feed";
->>>>>>> Stashed changes
 
 const ACCEPT = "image/png,image/jpeg,image/webp";
 const MAX_MB = 15;
@@ -23,7 +16,6 @@ const MAX_MB = 15;
 const PHOTO_TIPS = [
   "Stand head-to-toe, facing the camera",
   "Plain background, good lighting",
-<<<<<<< Updated upstream
   "Fitted clothes show your body shape better",
   "Place arms slightly away from your body",
 ];
@@ -35,10 +27,6 @@ const PHASES = [
   "Shaping your fit model…",
   "Matching your real build…",
   "Adding the finishing touches…",
-=======
-  "Fitted clothes show your shape best",
-  "Arms slightly away from your body",
->>>>>>> Stashed changes
 ];
 
 export function BodyModelStep({
@@ -55,14 +43,9 @@ export function BodyModelStep({
   const [gender, setGender] = useState(defaultGender || "neutral");
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [model, setModel] = useState<BodyModel | null>(null);
-<<<<<<< Updated upstream
   const [imageLoaded, setImageLoaded] = useState(false);
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState(0);
-=======
-  const [events, setEvents] = useState<FeedEvent[]>([]);
-  const [imageLoaded, setImageLoaded] = useState(false);
->>>>>>> Stashed changes
   const [busy, setBusy] = useState(false);
   const [skipping, setSkipping] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,11 +58,6 @@ export function BodyModelStep({
         const existing = await fetchBodyModel();
         if (active && existing && !existing.is_mannequin) {
           setModel(existing);
-<<<<<<< Updated upstream
-=======
-          if (existing.status === "processing") setEvents(processingEvents());
-          if (existing.status === "ready") setEvents(readyEvents());
->>>>>>> Stashed changes
         }
       } catch {
         /* fresh start */
@@ -98,13 +76,7 @@ export function BodyModelStep({
         const next = await fetchBodyModel();
         if (!next) return;
         setModel(next);
-<<<<<<< Updated upstream
         if (next.status === "failed") {
-=======
-        if (next.status === "ready") setEvents(readyEvents());
-        else if (next.status === "failed") {
-          setEvents(failedEvents(next.error));
->>>>>>> Stashed changes
           setError(next.error ?? "We couldn't create your model.");
         }
       } catch {
@@ -114,7 +86,6 @@ export function BodyModelStep({
     return () => clearInterval(id);
   }, [model?.status]);
 
-<<<<<<< Updated upstream
   const isReady = model?.status === "ready" && model.generated_image_url;
   const isProcessing = model?.status === "processing";
 
@@ -142,8 +113,6 @@ export function BodyModelStep({
     return () => clearInterval(id);
   }, [isProcessing]);
 
-=======
->>>>>>> Stashed changes
   function selectPhoto(file: File | undefined) {
     if (!file) return;
     setError(null);
@@ -160,21 +129,13 @@ export function BodyModelStep({
     setBusy(true);
     setError(null);
     setImageLoaded(false);
-<<<<<<< Updated upstream
     setProgress(8);
     setPhase(0);
-=======
-    setEvents(processingEvents());
->>>>>>> Stashed changes
     try {
       const created = await generateBodyModel(photo.file, clamped, gender);
       setModel(created);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't start your model.");
-<<<<<<< Updated upstream
-=======
-      setEvents([]);
->>>>>>> Stashed changes
     } finally {
       setBusy(false);
     }
@@ -192,12 +153,6 @@ export function BodyModelStep({
     onContinue();
   }
 
-<<<<<<< Updated upstream
-=======
-  const isReady = model?.status === "ready" && model.generated_image_url;
-  const isProcessing = model?.status === "processing";
-
->>>>>>> Stashed changes
   return (
     <div className="w-full max-w-2xl">
       <p className="text-center text-xs font-medium uppercase tracking-[0.22em] text-clay">
@@ -207,13 +162,8 @@ export function BodyModelStep({
         Meet your styling double
       </h1>
       <p className="mx-auto mt-3 max-w-md text-center text-muted">
-<<<<<<< Updated upstream
         Add a full-body photo of yourself and we&apos;ll build a personal fit model, so try-ons
         match your proportions.
-=======
-        Add a full-body photo and we&apos;ll build a personal fit model, so try-ons
-        match your proportions — not a generic mannequin.
->>>>>>> Stashed changes
       </p>
 
       {!isReady && !isProcessing && (
@@ -300,7 +250,6 @@ export function BodyModelStep({
         </>
       )}
 
-<<<<<<< Updated upstream
       {/* Processing — a live, non-blocking wait the user can walk away from. */}
       {isProcessing && (
         <div className="mt-8 flex flex-col items-center rounded-3xl border border-line bg-paper p-6 sm:p-8">
@@ -332,15 +281,6 @@ export function BodyModelStep({
               This usually takes a minute or two. No need to wait here — continue and
               we&apos;ll finish your model in the background.
             </p>
-=======
-      {/* Processing */}
-      {isProcessing && (
-        <div className="mt-8 rounded-3xl border border-line bg-paper p-6">
-          <p className="text-sm font-medium text-ink">Building your styling double…</p>
-          <p className="mt-1 text-xs text-muted">This usually takes under a minute. You can keep this tab open.</p>
-          <div className="mt-5">
-            <StatusFeed events={events} />
->>>>>>> Stashed changes
           </div>
         </div>
       )}
@@ -348,7 +288,6 @@ export function BodyModelStep({
       {/* Result */}
       {isReady && (
         <div className="mt-8 flex flex-col items-center">
-<<<<<<< Updated upstream
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -356,9 +295,6 @@ export function BodyModelStep({
             className="overflow-hidden rounded-3xl border border-line bg-paper shadow-[0_30px_70px_-50px_rgba(27,26,23,0.6)]"
             style={{ width: 220 }}
           >
-=======
-          <div className="overflow-hidden rounded-3xl border border-line bg-paper shadow-[0_30px_70px_-50px_rgba(27,26,23,0.6)]" style={{ width: 220 }}>
->>>>>>> Stashed changes
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={model.generated_image_url as string}
@@ -367,13 +303,8 @@ export function BodyModelStep({
               className="block"
               style={{ width: 220, height: 320, objectFit: "cover" }}
             />
-<<<<<<< Updated upstream
           </motion.div>
           <button type="button" onClick={() => { setModel(null); setProgress(0); }} className="mt-3 text-xs font-medium text-muted underline-offset-2 transition-colors hover:text-ink hover:underline">
-=======
-          </div>
-          <button type="button" onClick={() => setModel(null)} className="mt-3 text-xs font-medium text-muted underline-offset-2 transition-colors hover:text-ink hover:underline">
->>>>>>> Stashed changes
             Report AI output / redo
           </button>
         </div>
@@ -382,7 +313,6 @@ export function BodyModelStep({
       {error && <p className="mt-5 text-center text-sm text-clay-dark">{error}</p>}
 
       <div className="mx-auto mt-9 flex max-w-sm flex-col gap-3">
-<<<<<<< Updated upstream
         {isProcessing ? (
           <button
             type="button"
@@ -404,19 +334,6 @@ export function BodyModelStep({
         {!isReady && !isProcessing && (
           <button type="button" onClick={useMannequin} disabled={skipping} className="w-full text-center text-sm font-medium text-muted transition-colors hover:text-ink disabled:opacity-40">
             {skipping ? "Setting up a mannequin…" : "I'll do this later. Use a mannequin instead."}
-=======
-        <button
-          type="button"
-          onClick={onContinue}
-          disabled={!isReady || !imageLoaded}
-          className="w-full rounded-xl bg-ink px-4 py-3.5 text-sm font-medium text-ivory transition-colors hover:bg-clay disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Continue
-        </button>
-        {!isReady && (
-          <button type="button" onClick={useMannequin} disabled={skipping} className="w-full text-center text-sm font-medium text-muted transition-colors hover:text-ink disabled:opacity-40">
-            {skipping ? "Setting up a mannequin…" : "I'll do this later — use a mannequin"}
->>>>>>> Stashed changes
           </button>
         )}
       </div>
@@ -424,7 +341,6 @@ export function BodyModelStep({
   );
 }
 
-<<<<<<< Updated upstream
 /**
  * The user's own photo with a sweeping scan-line while their model renders —
  * personal and clearly "working on you", not a generic spinner. Falls back to a
@@ -469,24 +385,4 @@ function Silhouette() {
       </motion.svg>
     </div>
   );
-=======
-function processingEvents(): FeedEvent[] {
-  return [
-    { id: "upload", label: "Uploaded your photo", state: "done" },
-    { id: "gen", label: "Generating your styling double…", state: "active" },
-  ];
-}
-function readyEvents(): FeedEvent[] {
-  return [
-    { id: "upload", label: "Uploaded your photo", state: "done" },
-    { id: "gen", label: "Generated your styling double", state: "done" },
-    { id: "done", label: "Your fit model is ready", state: "done" },
-  ];
-}
-function failedEvents(message?: string | null): FeedEvent[] {
-  return [
-    { id: "upload", label: "Uploaded your photo", state: "done" },
-    { id: "gen", label: message ?? "We couldn't create your model", state: "error" },
-  ];
->>>>>>> Stashed changes
 }
