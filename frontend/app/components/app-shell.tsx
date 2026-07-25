@@ -41,11 +41,8 @@ const NAV: NavItem[] = [
   { href: "/dashboard/wardrobe", label: "Wardrobe", icon: <IconHanger /> },
   { href: "/dashboard/try-on", label: "Virtual Try-On", icon: <IconSparkle /> },
   { href: "/dashboard/outfits", label: "Outfits", icon: <IconLayers /> },
-<<<<<<< Updated upstream
   { href: "/dashboard/feed", label: "Community", icon: <IconUsers /> },
-=======
-  { href: "/dashboard/feed", label: "Community", icon: <IconUsers />, soon: true },
->>>>>>> Stashed changes
+  { href: "/dashboard/travel", label: "Travel", icon: <IconCompass /> },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -350,6 +347,19 @@ function IconUsers() {
         stroke="currentColor"
         strokeWidth="1.6"
         strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+function IconCompass() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="m15.2 8.8-2 5.4-5.4 2 2-5.4 5.4-2Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
       />
     </svg>
   );

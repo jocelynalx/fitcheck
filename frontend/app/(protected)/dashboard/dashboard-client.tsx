@@ -84,6 +84,25 @@ export function DashboardHome() {
             </span>
           </div>
         </Link>
+
+        <Link
+          href="/dashboard/travel"
+          className="group relative overflow-hidden rounded-3xl border border-line bg-paper p-8 transition-shadow hover:shadow-[0_24px_60px_-44px_rgba(27,26,23,0.5)]"
+        >
+          <div className="relative">
+            <h2 className="mt-4 font-display text-2xl leading-snug text-ink">
+              Plan a trip
+            </h2>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+              Get outfit recommendations tailored to your destination and the
+              weather there.
+            </p>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink">
+              Travel advisor
+              <IconArrow />
+            </span>
+          </div>
+        </Link>
       </section>
 
       <section className="mt-12">
@@ -127,13 +146,6 @@ type Feature = {
 
 const FEATURES: Feature[] = [
   {
-    title: "Travel Outfit Advisor",
-    description:
-      "Get outfit recommendations tailored to your destination and the weather.",
-    status: "Coming soon",
-    icon: <IconCompass />,
-  },
-  {
     title: "Outfit Planner",
     description: "Plan and organise outfits for the days and occasions ahead.",
     status: "Coming soon",
@@ -149,19 +161,6 @@ function IconArrow() {
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-function IconCompass() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="m15.5 8.5-2 5-5 2 2-5 5-2Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
         strokeLinejoin="round"
       />
     </svg>
