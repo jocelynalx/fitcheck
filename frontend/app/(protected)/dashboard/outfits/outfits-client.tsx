@@ -102,7 +102,7 @@ export function OutfitsClient() {
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-clay">Your looks</p>
           <h1 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">Outfits.</h1>
           <p className="mt-3 text-muted">
-            Find every look you&apos;ve styled here.
+            Every look you&apos;ve styled, rendered on your fit model.
             {readyCount > 0 ? ` ${readyCount} ready.` : ""}
           </p>
         </div>
@@ -122,7 +122,7 @@ export function OutfitsClient() {
       {processing && (
         <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-xs text-muted">
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-clay" />
-          Your look is still rendering. It&apos;ll appear here automatically.
+          A look is still rendering — it&apos;ll appear here automatically.
         </p>
       )}
 
@@ -452,8 +452,8 @@ function EmptyOutfits() {
         </svg>
       </span>
       <p className="mt-4 max-w-xs text-sm text-muted">
-        You do not have any looks yet. 
-        Style a look to see it appear here.
+        No looks yet. Head to the virtual try-on, pick a few pieces, and your styled
+        outfits will collect here.
       </p>
       <Link
         href="/dashboard/try-on"

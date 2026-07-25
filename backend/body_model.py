@@ -1,9 +1,13 @@
-"""Body model creation.
+"""Body model creation — a personalised AI "styling double".
 
-From a full-body photo plus height and gender, we render a full-length fit
+From a full-body photo plus height + gender we render a clean, full-length fit
 model of the same person, used in try-ons to approximate their proportions
 instead of a generic mannequin. When the user skips their photo we fall back to
 a gender mannequin that is generated once and cached in `mannequins` for reuse.
+
+Generation runs in the background (the same fire-and-forget pattern as
+`ai_pipeline`): the `body_models` row flips status processing -> ready/failed,
+and the frontend long-polls `GET /body-model` until it settles.
 """
 
 import asyncio

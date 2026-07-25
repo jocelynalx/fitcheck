@@ -162,8 +162,8 @@ export function BodyModelStep({
         Meet your styling double
       </h1>
       <p className="mx-auto mt-3 max-w-md text-center text-muted">
-        Add a full-body photo of yourself and we&apos;ll build a personal fit model, so try-ons
-        match your proportions.
+        Add a full-body photo and we&apos;ll build a personal fit model, so try-ons
+        match your proportions — not a generic mannequin.
       </p>
 
       {!isReady && !isProcessing && (

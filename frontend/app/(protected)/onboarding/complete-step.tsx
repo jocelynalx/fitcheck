@@ -102,7 +102,7 @@ export function CompleteStep({ onMarkComplete }: { onMarkComplete: () => void })
         You&apos;re all set.
       </h1>
       <p className="mx-auto mt-3 max-w-md text-muted">
-        Your studio is ready. Here&apos;s what you&apos;ve set up. Let&apos;s style your
+        Your studio is ready. Here&apos;s what you&apos;ve set up — let&apos;s style your
         first look.
       </p>
 
