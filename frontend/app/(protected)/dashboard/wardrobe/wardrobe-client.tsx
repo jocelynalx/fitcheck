@@ -222,8 +222,7 @@ export function WardrobeClient() {
         {queuedNote !== null && queuedNote > 0 && (
           <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-clay/30 bg-clay-soft/50 px-4 py-3">
             <p className="text-sm text-ink">
-              {queuedNote} item{queuedNote === 1 ? " " : "s"}  queued. They&apos;ll
-              appear here when they finish.
+              {`${queuedNote} ${queuedNote === 1 ? "item" : "items"} queued. They'll appear here when they finish.`}
             </p>
             <button
               type="button"
