@@ -45,6 +45,16 @@ export type TravelAdvice = {
   days: TravelDay[];
 };
 
+/** Today, from local date parts — not `toISOString()`, which converts to
+ * UTC first and can shift the date back a day near local midnight. */
+function localToday(): string {
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export async function fetchTravelAdvice(
   destination: string,
   startDate: string,
@@ -54,6 +64,10 @@ export async function fetchTravelAdvice(
     destination,
     start_date: startDate,
     end_date: endDate,
+    // The backend may run in a different timezone (e.g. UTC on Vercel) than
+    // the browser — send our own notion of "today" so "how many days
+    // ahead" is judged from the user's calendar day, not the server's.
+    client_today: localToday(),
   });
   return apiRequest<TravelAdvice>(`/travel/advisor?${params.toString()}`);
 }

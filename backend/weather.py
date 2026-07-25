@@ -54,8 +54,13 @@ async def geocode(query: str) -> dict:
     }
 
 
-def validate_trip_dates(start: date, end: date) -> None:
-    today = date.today()
+def validate_trip_dates(start: date, end: date, today: date | None = None) -> None:
+    """`today` should be the *caller's* local date, not the server's — the
+    backend can run in a different timezone (e.g. UTC on Vercel) than the
+    user's browser, and "how many days ahead" is inherently the user's
+    perspective. Falls back to the server's own date if the caller doesn't
+    supply one."""
+    today = today or date.today()
     if end < start:
         raise WeatherError("The trip end date must be after the start date.")
     if (end - start).days + 1 > MAX_TRIP_DAYS:

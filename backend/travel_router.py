@@ -35,12 +35,19 @@ async def advisor(
     destination: str = Query(..., min_length=1, max_length=100),
     start_date: date = Query(...),
     end_date: date = Query(...),
+    client_today: date | None = Query(
+        None,
+        description="The caller's local date. The backend may run in a "
+        "different timezone (e.g. UTC on Vercel) than the user's browser, so "
+        "'how many days ahead' should be judged from the client's calendar "
+        "day, not the server's.",
+    ),
     session: tuple[dict, str] = Depends(current_session),
 ):
     user, token = session
 
     try:
-        weather.validate_trip_dates(start_date, end_date)
+        weather.validate_trip_dates(start_date, end_date, today=client_today)
         place = await weather.geocode(destination)
         daily = await weather.get_daily_forecast(place["lat"], place["lon"], start_date, end_date)
     except weather.WeatherError as error:
