@@ -537,7 +537,7 @@ export function ScrollStory() {
           window={[0.47, 0.53, 0.72, 0.78]}
           kicker="02 — Mix & match"
           title="Style outfits in seconds."
-          
+          body="Swap tops, bottoms and shoes freely — build looks you'd never risk buying blind."
         />
         <Caption
           p={p}
