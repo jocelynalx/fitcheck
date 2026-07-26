@@ -184,11 +184,6 @@ function Features() {
       icon: <IconSparkle />,
     },
     {
-      title: "Capture from any store",
-      body: "A browser extension lets you pull clothing straight from your favourite online stores.",
-      icon: <IconBrowser />,
-    },
-    {
       title: "Travel Outfit Advisor",
       body: "Pack smarter with outfit recommendations tailored to your destination.",
       icon: <IconCompass />,
@@ -203,11 +198,6 @@ function Features() {
       body: "Plan outfit combinations for the week, an event or a trip, all in one place.",
       icon: <IconCalendar />,
     },
-    {
-      title: "Save your favourites",
-      body: "Never lose a great outfit idea again.",
-      icon: <IconHeart />,
-    },
   ];
   return (
     <section
@@ -220,17 +210,17 @@ function Features() {
         </p>
       </Reveal>
 
-      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-14 grid gap-5 sm:grid-cols-2">
         {features.map((feature, i) => (
-          <Reveal key={feature.title} delay={(i % 3) * 0.1}>
-            <TiltCard className="group h-full rounded-2xl border border-line bg-paper p-7">
+          <Reveal key={feature.title} delay={(i % 2) * 0.1}>
+            <TiltCard className="group h-full rounded-2xl border border-line bg-paper p-8">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-clay-soft text-clay transition-colors group-hover:bg-clay group-hover:text-ivory">
                 {feature.icon}
               </span>
-              <h3 className="mt-5 font-display text-xl text-ink">
+              <h3 className="mt-5 font-display text-2xl text-ink">
                 {feature.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
+              <p className="mt-2 text-base leading-relaxed text-muted">
                 {feature.body}
               </p>
             </TiltCard>
@@ -364,27 +354,6 @@ function IconSparkle() {
     </svg>
   );
 }
-function IconBrowser() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-      <rect
-        x="3.5"
-        y="5"
-        width="17"
-        height="14"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M3.5 9h17M7 7h.01M9.5 7h.01"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 function IconCompass() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -428,18 +397,6 @@ function IconCalendar() {
         stroke="currentColor"
         strokeWidth="1.4"
         strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-function IconHeart() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M12 20s-7-4.3-7-9.3A3.7 3.7 0 0 1 12 7.8 3.7 3.7 0 0 1 19 10.7c0 5-7 9.3-7 9.3Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
       />
     </svg>
   );

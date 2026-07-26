@@ -499,8 +499,7 @@ export function ScrollStory() {
             <br /> before you buy.
           </h1>
           <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-muted sm:text-lg">
-            Your closet is a beautiful mess. Scroll, and watch FitCheck turn it
-            into outfits you’ll actually wear.
+            With an image of you and any piece of clothing, FitCheck generates a realistic try-on so you can see how it fits and looks on your body.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }}>
@@ -538,14 +537,14 @@ export function ScrollStory() {
           window={[0.47, 0.53, 0.72, 0.78]}
           kicker="02 — Mix & match"
           title="Style outfits in seconds."
-          body="Swap, flip, repeat — looks you'd never risk buying blind."
+          
         />
         <Caption
           p={p}
           window={[0.84, 0.9, 2, 2]}
           kicker="03 — Your look"
           title="It all comes together."
-          body="Every piece you saved, styled into one cohesive outfit — ready to wear, share, or shop."
+          body="Every piece you saved, styled into one cohesive outfit."
           cta
         />
 
