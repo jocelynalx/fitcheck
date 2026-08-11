@@ -253,7 +253,7 @@ def _friendly_error(exc: BodyModelError) -> str:
     return "Couldn't create your model — please retry."
 
 
-def _schedule(coro_factory, key: str) -> None:
+def _schedule(coro_factory, token: str, key: str) -> None:
     if key in _active:
         log.info("Skipping duplicate body-model schedule for %s", key)
         return
@@ -264,6 +264,7 @@ def _schedule(coro_factory, key: str) -> None:
             await asyncio.wait_for(coro_factory(), timeout=_ITEM_TIMEOUT)
         except asyncio.TimeoutError:
             log.error("Body model %s timed out", key)
+            await _fail(token, key, "The image service timed out — please retry.")
         finally:
             _active.discard(key)
 
@@ -277,5 +278,6 @@ def schedule_fit_model(
 ) -> None:
     _schedule(
         lambda: _run_fit_model(token, user_id, model_id, original_url, height, gender),
+        token,
         model_id,
     )
