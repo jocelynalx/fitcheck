@@ -13,6 +13,7 @@ and the frontend long-polls `GET /body-model` until it settles.
 import asyncio
 import base64
 import logging
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
@@ -281,3 +282,18 @@ def schedule_fit_model(
         token,
         model_id,
     )
+
+
+async def sweep_stale() -> int:
+    """Startup safety net: a row still 'processing' from before this process
+    started can never resolve on its own — its background task died with the
+    previous process (e.g. a restart mid-generation). Fail anything older than
+    the per-item timeout so it doesn't spin forever."""
+    token = settings.supabase_service_role_key
+    if not token:
+        return 0
+    cutoff = (datetime.now(timezone.utc) - timedelta(seconds=_ITEM_TIMEOUT)).isoformat()
+    rows = await sb.list_stale_processing(token, "body_models", cutoff)
+    for row in rows:
+        await _fail(token, row["id"], "Interrupted — please retry.")
+    return len(rows)

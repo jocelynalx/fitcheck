@@ -10,6 +10,7 @@ import asyncio
 import base64
 import json
 import logging
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
@@ -383,3 +384,18 @@ def schedule_outfit(
     task = asyncio.create_task(_guarded())
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
+
+
+async def sweep_stale() -> int:
+    """Startup safety net: a row still 'processing' from before this process
+    started can never resolve on its own — its background task died with the
+    previous process (e.g. a restart mid-generation). Fail anything older than
+    the per-item timeout so it doesn't spin forever."""
+    token = settings.supabase_service_role_key
+    if not token:
+        return 0
+    cutoff = (datetime.now(timezone.utc) - timedelta(seconds=_ITEM_TIMEOUT)).isoformat()
+    rows = await sb.list_stale_processing(token, "outfits", cutoff)
+    for row in rows:
+        await _fail(token, row["id"], "Interrupted — please retry.")
+    return len(rows)

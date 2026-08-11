@@ -457,6 +457,19 @@ async def _rest_delete(access_token: str, table: str, params: dict) -> None:
         raise AuthError(_extract_error(response), status=response.status_code)
 
 
+async def list_stale_processing(
+    access_token: str, table: str, cutoff_iso: str
+) -> list[dict]:
+    """Rows still 'processing' from before `cutoff_iso`. Used at startup to
+    sweep up generations whose background task died with a previous process
+    (e.g. a restart mid-generation) and would otherwise spin forever."""
+    return await _rest_select(
+        access_token,
+        table,
+        {"status": "eq.processing", "created_at": f"lt.{cutoff_iso}", "select": "id"},
+    )
+
+
 # ------------------------------------------------------------- body models ---
 
 
