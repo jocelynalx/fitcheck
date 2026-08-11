@@ -4,8 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { API_URL } from "@/lib/api";
-import { GoogleButton } from "@/app/components/google-button";
-import { Field, AuthBanner, OrDivider, SubmitButton } from "@/app/components/auth-ui";
+import { Field, AuthBanner, SubmitButton } from "@/app/components/auth-ui";
 
 export function SignupForm({ next }: { next: string }) {
   const router = useRouter();
@@ -99,9 +98,6 @@ export function SignupForm({ next }: { next: string }) {
       </header>
 
       <div className="mt-8 space-y-5">
-        <GoogleButton />
-        <OrDivider />
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <Field
             id="email"
