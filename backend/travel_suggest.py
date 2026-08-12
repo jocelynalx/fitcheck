@@ -1,9 +1,5 @@
 """Fills gaps in a trip's day-by-day outfit plan with a suggested piece to
 pack or shop for, when the wardrobe has nothing suitable for that slot.
-
-Text-only Gemini call (cheap, fast — not the slow/expensive gpt-image-2
-image model used elsewhere), with a static fallback so packing suggestions
-never block the rest of the plan or require an AI key to work at all.
 """
 
 import json
@@ -63,7 +59,7 @@ _PROMPT = (
 async def suggest_gaps(gaps: list[dict]) -> list[dict[str, str]]:
     """`gaps` is a list of `{"category", "weather_tags"}`. Returns one
     `{"name", "description"}` suggestion per gap, same order. Falls back to a
-    static suggestion per gap on any failure — packing suggestions should
+    static suggestion per gap on any failure. Packing suggestions should
     never block the rest of the trip plan."""
     if not gaps:
         return []

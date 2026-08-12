@@ -17,7 +17,7 @@ export type Outfit = {
 };
 
 // ------------------------------------------------------- combo validation ---
-// Keep in sync with `validate_combo` in backend/outfits.py — these stop a user
+// Keep in sync with `validate_combo` in backend/outfits.py. These stop a user
 // rendering an unrealistic look (two pairs of trousers, eight shirts, etc.).
 
 export const OUTFIT_LIMITS: Record<string, number> = {
@@ -58,7 +58,7 @@ export function validateOutfit(items: { category: string }[]): {
     }
   }
   if ((counts.Dresses ?? 0) && ((counts.Tops ?? 0) || (counts.Bottoms ?? 0))) {
-    errors.push("A dress is a full look — drop the separate top or bottoms.");
+    errors.push("A dress is a full look. Drop the separate top or bottoms.");
   }
   if (!MAIN.some((cat) => counts[cat])) {
     errors.push("Add a main piece (a top, bottoms, dress or jacket).");

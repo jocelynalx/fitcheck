@@ -198,7 +198,7 @@ async def like(post_id: str, session: tuple[dict, str] = Depends(current_session
     try:
         await sb.like_post(token, user["id"], post_id)
     except sb.AuthError as error:
-        if error.status == 409:  # already liked — idempotent no-op
+        if error.status == 409:  # already liked 
             return {"ok": True}
         raise HTTPException(status_code=error.status, detail=error.message)
     return {"ok": True}

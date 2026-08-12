@@ -1,7 +1,3 @@
-/* Flat editorial garment illustrations in the FitCheck palette. Each is
-   centred in its viewBox so the scroll story can scale and rotate them
-   around their visual middle. */
-
 type SvgProps = { className?: string };
 
 const INK = "#1b1a17";
@@ -208,7 +204,6 @@ export function Hat({ className }: SvgProps) {
   );
 }
 
-/* A fashion-croquis line figure the final outfit lands on. */
 export function PersonFigure({ className }: SvgProps) {
   return (
     <svg viewBox="0 0 200 460" fill="none" className={className} aria-hidden>
@@ -235,8 +230,6 @@ export function PersonFigure({ className }: SvgProps) {
   );
 }
 
-/* The wardrobe outline the pile snaps into. Stretches with its wrapper, so
-   every stroke uses non-scaling widths. */
 export function WardrobeFrame({ className }: SvgProps) {
   return (
     <svg

@@ -16,7 +16,7 @@ const ACCEPT = "image/png,image/jpeg,image/webp";
 
 const TIPS = [
   "Lay each item flat and fill the frame",
-  "Good, even lighting — no harsh shadows",
+  "Good, even lighting. No harsh shadows",
   "One garment per photo",
   "Screenshots from online shops work too",
 ];
@@ -162,7 +162,7 @@ export function ClothingStep({
         Add a few clothes
       </h1>
       <p className="mx-auto mt-3 max-w-md text-center text-muted">
-        Snap or screenshot a few pieces to try on — or start with a ready-made
+        Snap or screenshot a few pieces to try on or start with a ready-made
         capsule for your style. You can always add more later.
       </p>
 
@@ -225,7 +225,7 @@ export function ClothingStep({
             </span>
             <h2 className="mt-4 font-display text-xl text-ink">Use example pieces</h2>
             <p className="mt-1 text-sm text-muted">
-              We&apos;ll add a starter capsule tailored to the style you picked — no
+              We&apos;ll add a starter capsule tailored to the style you picked. No
               photos needed.
             </p>
             <div className="flex-1" />

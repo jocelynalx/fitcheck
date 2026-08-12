@@ -15,14 +15,6 @@ function safeNext(next?: string) {
     : "/dashboard";
 }
 
-function friendlyError(error?: string) {
-  if (!error) return undefined;
-  if (error === "oauth") {
-    return "Google sign-in didn't complete. Please try again.";
-  }
-  return error;
-}
-
 export default async function LoginPage({
   searchParams,
 }: {
@@ -38,7 +30,7 @@ export default async function LoginPage({
     <AuthShell>
       <LoginForm
         next={safeNext(next)}
-        urlError={friendlyError(error)}
+        urlError={error}
         confirmed={confirmed === "1"}
       />
     </AuthShell>

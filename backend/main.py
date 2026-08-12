@@ -25,9 +25,6 @@ log = logging.getLogger("fitcheck.main")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Any row still 'processing' from before this boot belongs to a background
-    # task that died with the previous process — it can never resolve on its
-    # own, so sweep it into 'failed' rather than leaving the UI spinning forever.
     failed_models = await body_model.sweep_stale()
     failed_outfits = await outfits.sweep_stale()
     if failed_models or failed_outfits:

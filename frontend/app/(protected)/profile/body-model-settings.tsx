@@ -79,7 +79,7 @@ export function BodyModelSettings({
         const existing = await fetchBodyModel();
         if (active) setModel(existing);
       } catch {
-        /* leave empty — the user can still set one up */
+        /* leave empty, the user can still set one up */
       } finally {
         if (active) setLoading(false);
       }
@@ -99,7 +99,7 @@ export function BodyModelSettings({
         setModel(next);
         if (next.status === "ready" || next.status === "failed") {
           setMode("view");
-          // The generation settled — drop the local preview we were showing.
+          // The generation settled. Drop the local preview we were showing.
           if (photo) {
             URL.revokeObjectURL(photo.url);
             setPhoto(null);
@@ -144,7 +144,7 @@ export function BodyModelSettings({
     setError(null);
     try {
       const created = await generateBodyModel(photo.file, h, gender);
-      setModel(created); // status: processing — render switches to the live panel
+      setModel(created); // status: processing 
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't start your model.");
     } finally {
@@ -264,7 +264,7 @@ export function BodyModelSettings({
                     {!model.is_mannequin && (
                       <p className="mt-3 text-xs text-muted">
                         These update your saved measurements. Your fit model image
-                        keeps its current look — replace your photo to rebuild it.
+                        keeps its current look. Replace your photo to rebuild it.
                       </p>
                     )}
                     {detailsError && (
@@ -340,7 +340,7 @@ export function BodyModelSettings({
               <p className="font-medium text-ink">No body model yet</p>
               <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted">
                 Add a full-body photo for a personal fit model, or start with a
-                mannequin — try-ons need one to dress.
+                mannequin.
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <button
@@ -365,7 +365,7 @@ export function BodyModelSettings({
         </>
       ) : (
         <div>
-          {/* Body details — shared by both editors */}
+          {/* Body details, shared by both editors */}
           <MeasurementFields
             idPrefix="bm"
             height={height}
@@ -543,11 +543,11 @@ function GeneratingPanel({
           </span>
         </div>
         <p className="mt-1 text-sm text-muted">
-          This usually takes under a minute. Progress updates live — you can keep
+          This usually takes under a minute. You can keep
           this tab open.
         </p>
 
-        {/* Indeterminate progress bar — the image call returns one final result,
+        {/* Indeterminate progress bar: the image call returns one final result,
             so this conveys ongoing activity rather than a precise percentage. */}
         <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-line">
           <motion.div

@@ -20,8 +20,7 @@ const PHOTO_TIPS = [
   "Place arms slightly away from your body",
 ];
 
-// Rotating, honest phases shown while the model renders — they map loosely to
-// what the image model is actually doing, so the wait feels like progress.
+
 const PHASES = [
   "Reading your proportions…",
   "Shaping your fit model…",
@@ -89,9 +88,6 @@ export function BodyModelStep({
   const isReady = model?.status === "ready" && model.generated_image_url;
   const isProcessing = model?.status === "processing";
 
-  // A trickling progress bar: ramp toward ~92% with an ease-out so it slows as
-  // it nears the top, then snap to 100% the moment the model is actually ready.
-  // This reads as steady progress without ever lying about being "done".
   useEffect(() => {
     if (!isProcessing) return;
     const id = setInterval(() => {
@@ -163,7 +159,7 @@ export function BodyModelStep({
       </h1>
       <p className="mx-auto mt-3 max-w-md text-center text-muted">
         Add a full-body photo and we&apos;ll build a personal fit model, so try-ons
-        match your proportions — not a generic mannequin.
+        match your proportions.
       </p>
 
       {!isReady && !isProcessing && (
@@ -250,7 +246,7 @@ export function BodyModelStep({
         </>
       )}
 
-      {/* Processing — a live, non-blocking wait the user can walk away from. */}
+      {/* Processing: a live, non-blocking wait the user can walk away from. */}
       {isProcessing && (
         <div className="mt-8 flex flex-col items-center rounded-3xl border border-line bg-paper p-6 sm:p-8">
           <ScanningPreview photoUrl={photo?.url ?? null} />
@@ -278,7 +274,7 @@ export function BodyModelStep({
               />
             </div>
             <p className="mt-3 text-center text-xs text-muted">
-              This usually takes a minute or two. No need to wait here — continue and
+              This usually takes a minute or two. No need to wait here, continue and
               we&apos;ll finish your model in the background.
             </p>
           </div>
@@ -319,7 +315,7 @@ export function BodyModelStep({
             onClick={onContinue}
             className="w-full rounded-xl bg-ink px-4 py-3.5 text-sm font-medium text-ivory transition-colors hover:bg-clay"
           >
-            Continue — finish in the background
+            Continue. Finish in the background
           </button>
         ) : (
           <button
@@ -341,11 +337,7 @@ export function BodyModelStep({
   );
 }
 
-/**
- * The user's own photo with a sweeping scan-line while their model renders —
- * personal and clearly "working on you", not a generic spinner. Falls back to a
- * pulsing silhouette when we don't have the photo (e.g. resumed onboarding).
- */
+
 function ScanningPreview({ photoUrl }: { photoUrl: string | null }) {
   return (
     <div className="relative h-72 w-52 overflow-hidden rounded-3xl border border-line bg-ivory">

@@ -58,7 +58,7 @@ export function AddItemClient() {
           setHideDresses(true);
         }
       } catch {
-        /* ignore — show all categories */
+        /* ignore, show all categories */
       }
     })();
     return () => {

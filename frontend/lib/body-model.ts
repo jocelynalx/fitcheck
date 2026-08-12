@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api";
+import { compressForUpload } from "@/lib/image-compress";
 
 /** A generated body model (the user's "styling double") or a mannequin. */
 export type BodyModel = {
@@ -33,8 +34,9 @@ export async function generateBodyModel(
   heightCm: number,
   gender: string,
 ): Promise<BodyModel> {
+  const upload = await compressForUpload(file);
   const body = new FormData();
-  body.append("photo", file);
+  body.append("photo", upload);
   body.append("height_cm", String(heightCm));
   body.append("gender", gender);
   const { model } = await apiRequest<{ model: BodyModel }>("/body-model/generate", {

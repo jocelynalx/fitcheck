@@ -59,7 +59,7 @@ export function OutfitsClient() {
     const trimmed = name.trim();
     if (!trimmed || trimmed === outfit.name) return;
     setError(null);
-    // Optimistic — patch the name in place, roll back if the request fails.
+    
     setOutfits((prev) =>
       (prev ?? []).map((o) => (o.id === outfit.id ? { ...o, name: trimmed } : o)),
     );
@@ -122,7 +122,7 @@ export function OutfitsClient() {
       {processing && (
         <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-xs text-muted">
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-clay" />
-          A look is still rendering — it&apos;ll appear here automatically.
+          A look is still rendering. It&apos;ll appear here automatically.
         </p>
       )}
 
@@ -452,7 +452,7 @@ function EmptyOutfits() {
         </svg>
       </span>
       <p className="mt-4 max-w-xs text-sm text-muted">
-        No looks yet. Head to the virtual try-on, pick a few pieces, and your styled
+        No looks yet. Head to virtual try-on, pick a few pieces, and your styled
         outfits will collect here.
       </p>
       <Link

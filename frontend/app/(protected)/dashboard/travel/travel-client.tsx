@@ -21,9 +21,6 @@ const MAX_TRIP_DAYS = 14;
 const MAX_DAYS_AHEAD = 13;
 
 function toISODate(d: Date): string {
-  // Format from local date parts, not toISOString() — that converts to UTC
-  // first, which silently shifts the date back a day for timezones behind
-  // UTC (e.g. right after local midnight).
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
@@ -38,10 +35,6 @@ function minISODate(a: string, b: string): string {
   return a < b ? a : b;
 }
 
-// Computed fresh on every call rather than cached at module load — a tab
-// left open across a day boundary would otherwise keep validating against
-// yesterday's "today" while the backend (which checks live) correctly moves
-// on, rejecting dates the stale frontend still thought were in range.
 function getToday(): string {
   return toISODate(new Date());
 }
@@ -104,9 +97,6 @@ export function TravelClient() {
   }
 
   function handleEndChange(value: string) {
-    // Clamp on change rather than relying only on the input's `max` — an
-    // out-of-range value left in the field makes the browser silently block
-    // form submission (no loading state, no error, just nothing happens).
     setEndDate(minISODate(value, maxEndDate(startDate)));
   }
 
@@ -115,8 +105,6 @@ export function TravelClient() {
     const trimmed = destination.trim();
     if (!trimmed) return;
 
-    // Defensive clamp in case stale state (e.g. from before a horizon
-    // change) ever slips past the input handlers above.
     const cap = maxEndDate(startDate);
     const safeEnd = minISODate(endDate, cap);
     if (safeEnd !== endDate) setEndDate(safeEnd);
@@ -129,8 +117,7 @@ export function TravelClient() {
       setView(tripViewFromAdvice(advice));
       setViewingTripId(null);
 
-      // Every planned trip is saved automatically so it can be revisited
-      // later — a failed save shouldn't block showing the plan itself.
+      // Every planned trip is saved automatically so it can be revisited later.
       try {
         const saved = await saveTrip(advice);
         setSavedTrips((prev) => [saved, ...(prev ?? [])]);
@@ -343,7 +330,7 @@ function Results({ view }: { view: TripView }) {
               <span className="rounded-full bg-clay-soft/40 px-1.5 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider text-clay-dark">
                 Suggested
               </span>{" "}
-              aren&apos;t in your wardrobe yet — pack or shop for something
+              aren&apos;t in your wardrobe yet. Pack or shop for something
               similar.
             </p>
           )}

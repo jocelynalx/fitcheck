@@ -59,7 +59,7 @@ export function WardrobeClient() {
     }
   }, []);
 
-  // Quiet refresh used by polling — never wipes the grid on a transient error.
+  // Quiet refresh used by polling 
   const refresh = useCallback(async () => {
     try {
       const { items: rows } = await fetchItems();
@@ -120,7 +120,7 @@ export function WardrobeClient() {
       toggleSelect(item.id);
       return;
     }
-    // Processing/failed items have no detail page yet — act via the quick menu.
+    // Processing/failed items have no detail page yet 
     if (item.status !== "ready") return;
     router.push(`/dashboard/wardrobe/${item.id}`);
   }

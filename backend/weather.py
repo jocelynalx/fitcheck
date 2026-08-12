@@ -55,7 +55,7 @@ async def geocode(query: str) -> dict:
 
 
 def validate_trip_dates(start: date, end: date, today: date | None = None) -> None:
-    """`today` should be the *caller's* local date, not the server's — the
+    """`today` should be the *caller's* local date, not the server's. The
     backend can run in a different timezone (e.g. UTC on Vercel) than the
     user's browser, and "how many days ahead" is inherently the user's
     perspective. Falls back to the server's own date if the caller doesn't
@@ -67,12 +67,9 @@ def validate_trip_dates(start: date, end: date, today: date | None = None) -> No
         raise WeatherError(f"Trips can be planned up to {MAX_TRIP_DAYS} days at a time.")
     if start < today:
         raise WeatherError("The trip start date can't be in the past.")
-    # Both ends of the range must fall inside Open-Meteo's forecast horizon —
-    # a trip can start within range and still end past it (e.g. a 12-day trip
-    # starting 11 days out ends 22 days out).
     if (end - today).days > MAX_DAYS_AHEAD:
         raise WeatherError(
-            f"We can only forecast up to {MAX_DAYS_AHEAD} days ahead — try a closer trip."
+            f"We can only forecast up to {MAX_DAYS_AHEAD} days ahead. Try a closer trip."
         )
 
 
@@ -94,9 +91,6 @@ async def get_daily_forecast(lat: float, lon: float, start: date, end: date) -> 
     except httpx.RequestError as exc:
         raise WeatherError(f"Forecast unreachable: {exc}") from exc
     if response.status_code >= 400:
-        # The provider's own forecast horizon shifts day to day and can be
-        # narrower than our MAX_DAYS_AHEAD guess — don't assert a day count
-        # we can't guarantee is still true.
         raise WeatherError(
             "We couldn't get a forecast for those dates. Try a shorter trip, "
             "or one that starts closer to today."
@@ -124,9 +118,6 @@ async def get_daily_forecast(lat: float, lon: float, start: date, end: date) -> 
 
 
 def classify_day(day: dict) -> list[str]:
-    """Map one day's forecast onto the wardrobe's `weather_tags` vocabulary
-    (Hot, Warm, Mild, Cool, Cold, Rain) — kept in sync with the `weatherTags`
-    options in ai_pipeline.py's classification prompt."""
     high = day["high_c"]
     if high is None:
         tags = ["Mild"]

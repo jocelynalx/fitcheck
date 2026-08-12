@@ -2,16 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-/**
- * Shared "images per row" control used by the wardrobe and try-on grids.
- * Toggles between a roomy (3) and a dense (5) layout. The chosen value maps to
- * the Tailwind column classes via `gridColsClass` so every grid stays in step.
- */
-
 export type GridDensity = 3 | 5;
 
-// Mobile stays one step lighter than the desktop choice so thumbnails never get
-// too cramped on a phone, while tablet/desktop honour the literal 3 / 5 choice.
 const GRID_COLS: Record<GridDensity, string> = {
   3: "grid-cols-2 sm:grid-cols-3",
   5: "grid-cols-3 sm:grid-cols-5",
@@ -34,12 +26,6 @@ function readStored(key: string, fallback: GridDensity): GridDensity {
   }
 }
 
-/**
- * Grid-density state that survives a refresh. Each `key` persists independently
- * in localStorage. The lazy initializer reads storage at mount; this is safe
- * because the dashboard shell only renders its children client-side (after
- * auth), so there is no server-rendered value to cause a hydration mismatch.
- */
 export function useGridDensity(
   key: string,
   fallback: GridDensity = 3,
@@ -52,7 +38,7 @@ export function useGridDensity(
     try {
       window.localStorage.setItem(STORAGE_PREFIX + key, String(density));
     } catch {
-      /* localStorage unavailable (private mode, etc.) — just won't persist */
+      // 
     }
   }, [key, density]);
 
@@ -90,7 +76,7 @@ export function GridDensityToggle({
   );
 }
 
-// Three columns — the roomy layout.
+// Three columns 
 function IconCols3() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -101,7 +87,7 @@ function IconCols3() {
   );
 }
 
-// Five columns — the dense layout.
+// Five columns 
 function IconCols5() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

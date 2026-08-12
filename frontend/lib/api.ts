@@ -19,7 +19,14 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
-    const error = new Error(body?.detail ?? "Something went wrong.") as Error & {
+    // A missing `detail` means the response never reached our API code (e.g. a
+    // hosting platform rejecting an oversized request). 413 is worth calling
+    // out specifically since "something went wrong" reads as a generic bug.
+    const fallback =
+      res.status === 413
+        ? "That file is too large. Please try a smaller one."
+        : "Something went wrong.";
+    const error = new Error(body?.detail ?? fallback) as Error & {
       status?: number;
     };
     error.status = res.status;

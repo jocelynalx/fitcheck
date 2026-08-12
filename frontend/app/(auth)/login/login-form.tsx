@@ -69,7 +69,6 @@ export function LoginForm({
         <h1 className="mt-3 font-display text-[2rem] leading-tight text-ink">
           Log in to FitCheck
         </h1>
-        
       </header>
 
       <div className="mt-8 space-y-5">

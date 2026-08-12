@@ -117,7 +117,7 @@ export function SignupForm({ next }: { next: string }) {
             placeholder="At least 8 characters"
             required
             minLength={8}
-            hint="Use 8 or more characters."
+            
           />
           {error && <AuthBanner tone="error">{error}</AuthBanner>}
           <SubmitButton pending={pending} pendingLabel="Creating account…">
@@ -125,10 +125,6 @@ export function SignupForm({ next }: { next: string }) {
           </SubmitButton>
         </form>
 
-        <p className="text-center text-xs leading-relaxed text-muted">
-          By creating an account you agree to our Terms and acknowledge our
-          Privacy Policy.
-        </p>
       </div>
 
       <p className="mt-6 text-center text-sm text-muted">

@@ -1,10 +1,8 @@
-"""Travel outfit advisor — matches wardrobe items to a destination's weather,
-one outfit per day of the trip.
-
+"""Travel outfit advisor 
 Pure item-selection logic (no AI calls): score each ready wardrobe item
 against a day's weather tags and "Travel"/"Everyday" occasions, then build a
 complete outfit per day. Once a piece is worn on the trip it is never reused
-for any other day — once a category runs out of fresh items, that slot
+for any other day. Once a category runs out of fresh items, that slot
 becomes a gap for the caller to fill with an AI-suggested piece instead of
 repeating something already packed.
 """
@@ -46,8 +44,7 @@ def _ranked_by_category(items: list[dict], weather_tags: list[str]) -> dict[str,
 
 def _pick(pool: list[dict], used_ids: set[str]) -> dict | None:
     """The best-ranked item in `pool` not already worn elsewhere on this
-    trip. Returns None once the whole pool has been used — callers treat
-    that as a gap rather than repeating a piece."""
+    trip. Returns None once the whole pool has been used."""
     for item in pool:
         if item["id"] not in used_ids:
             return item
@@ -123,7 +120,7 @@ def _outfit_for_day(by_category: dict[str, list[dict]], weather_tags: list[str],
 def plan_days(items: list[dict], days: list[dict]) -> list[dict]:
     """One outfit per day. `days` is the forecast list from
     `weather.get_daily_forecast`, each augmented with a `tags` key. Returns a
-    parallel list of `{"date", "tags", "items", "gaps"}` — `gaps` are the
+    parallel list of `{"date", "tags", "items", "gaps"}`. `gaps` are the
     essential categories (Tops/Bottoms/Footwear/Outerwear) the wardrobe
     couldn't cover for that day without repeating an earlier day's piece."""
     used_ids: set[str] = set()

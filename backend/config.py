@@ -34,9 +34,8 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("GEMINI_API_KEY", "GOOGLE_API_KEY"),
     )
 
-    # Public URLs used to build redirects.
+    # Public URL used to build redirects.
     frontend_url: str = "http://localhost:3000"
-    backend_url: str = "http://localhost:8000"
 
     # Session cookie behaviour.
     # In production set cookie_secure=true and cookie_domain to the shared parent
@@ -47,7 +46,6 @@ class Settings(BaseSettings):
 
     access_cookie_name: str = "fc_access"
     refresh_cookie_name: str = "fc_refresh"
-    pkce_cookie_name: str = "fc_pkce"
 
 
 settings = Settings()

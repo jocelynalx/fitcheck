@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  /* Editorial palette: warm ivory paper, ink type, a single clay accent. */
   --color-ivory: #faf8f3;
   --color-paper: #ffffff;
   --color-ink: #1b1a17;
@@ -34,12 +33,10 @@ body {
   color: var(--color-ivory);
 }
 
-/* A hairline divider used throughout the editorial layout. */
 .rule {
   border-color: var(--color-line);
 }
 
-/* Sweeping highlight for loading skeletons (used on processing wardrobe cards). */
 @keyframes shimmer {
   0% {
     transform: translateX(-100%);

@@ -25,11 +25,6 @@ import {
   Tee,
 } from "./garments";
 
-/* The story plays out in held beats while the section is pinned:
-   pile → digital wardrobe → look 01 → look 02 → try-on. Every element
-   interpolates through the same global breakpoints so the stage moves as
-   one. Garment artwork is swappable: drop a photo into
-   /public/landing/<id>.png and set `src` on the item below. */
 const BP = [0, 0.13, 0.27, 0.4, 0.5, 0.58, 0.66, 0.78, 0.9, 1];
 const FLIPS = [0, 0, 360, 360, 360, 360, 360, 360, 720, 720];
 
@@ -53,7 +48,6 @@ const GRID = {
   mobile: { xs: [20, 40, 60, 80], rows: [47, 66], cellW: 18, cellH: 16 },
 };
 
-/* Where everything converges in the final beat. */
 const PHONE = {
   desktop: { x: 50, y: 56 },
   mobile: { x: 50, y: 58 },
@@ -246,7 +240,6 @@ export function ScrollStory() {
     setStage(v < 0.2 ? 0 : v < 0.47 ? 1 : v < 0.78 ? 2 : 3);
   });
 
-  /* hero copy: centred, exits up as the pile organises */
   const heroOpacity = useTransform(p, [0, 0.09, 0.17], [1, 1, 0]);
   const heroY = useTransform(p, [0, 0.17], [0, -70]);
   const heroScale = useTransform(p, [0, 0.17], [1, 0.94]);
@@ -254,7 +247,6 @@ export function ScrollStory() {
     v > 0.5 ? ("auto" as const) : ("none" as const),
   );
 
-  /* a slight whole-stage breath + tilt through each transition */
   const stageScale = useTransform(
     p,
     [0, 0.13, 0.2, 0.27, 0.4, 0.45, 0.5, 0.58, 0.62, 0.66, 0.78, 0.84, 0.9, 1],
@@ -266,7 +258,6 @@ export function ScrollStory() {
     [0, 0, 1.4, 0, 0, -1.2, 0, 0, 1.2, 0, 0, -1.4, 0, 0],
   );
 
-  /* scroll-velocity skew so fast scrolling visibly drags the stage */
   const velocity = useVelocity(scrollYProgress);
   const skewY = useSpring(useTransform(velocity, [-1.5, 1.5], [4, -4]), {
     stiffness: 220,
@@ -364,7 +355,7 @@ export function ScrollStory() {
           </motion.div>
 
           {/* the FitCheck app the wardrobe flows into, where the saved
-              pieces get composed into one styled look — no faked person */}
+              pieces get composed into one styled look */}
           <motion.div
             style={{
               left: `${phone.x}%`,
@@ -519,9 +510,6 @@ export function ScrollStory() {
               </a>
             </motion.span>
           </div>
-          <p className="mt-5 text-xs text-muted">
-            No credit card required · Your photos stay private.
-          </p>
         </motion.div>
 
         {/* beat captions, centred at the top */}
@@ -530,14 +518,14 @@ export function ScrollStory() {
           window={[0.19, 0.25, 0.36, 0.43]}
           kicker="01 — Your digital wardrobe"
           title="Every piece, snapped into place."
-          body="Upload what you own, or capture items from any store. Your whole closet, organised."
+          body="Upload what you own or capture items from any store."
         />
         <Caption
           p={p}
           window={[0.47, 0.53, 0.72, 0.78]}
           kicker="02 — Mix & match"
           title="Style outfits in seconds."
-          body="Swap tops, bottoms and shoes freely — build looks you'd never risk buying blind."
+          body="Swap tops, bottoms and shoes freely."
         />
         <Caption
           p={p}
@@ -615,7 +603,6 @@ function StoryItem({
   phone: { x: number; y: number };
   index: number;
 }) {
-  /* final beat: everything is absorbed into the phone */
   const t: Pose = { x: phone.x, y: phone.y, r: 0, s: 0.18, o: 0 };
   const seq = [
     def.pile,
@@ -666,7 +653,6 @@ function StoryItem({
         }}
       >
         {def.src ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={def.src}
             alt=""
@@ -682,10 +668,6 @@ function StoryItem({
 
 /* ---------------------------------------------------- Outfit composition --- */
 
-/* The finale: the saved pieces arrange themselves into one styled flat-lay
-   inside the app — a tidy "look", never a faked person. Coordinates are
-   percentages of the phone screen; each piece eases in on a staggered window
-   as the scroll resolves. */
 type OutfitPieceDef = {
   El: (props: { className?: string }) => React.ReactNode;
   x: number;
@@ -741,7 +723,6 @@ function OutfitPiece({
   );
 }
 
-/* Same composition, fully resolved — for the reduced-motion fallback. */
 function StaticOutfit() {
   const done = useMotionValue(1);
   return <OutfitComposition p={done} />;
@@ -869,7 +850,7 @@ function StaticHero() {
         </h1>
         <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-muted">
           FitCheck turns your closet into a digital wardrobe, then styles it into
-          cohesive outfits you’ll actually wear — before you ever check out.
+          cohesive outfits you’ll actually wear.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link

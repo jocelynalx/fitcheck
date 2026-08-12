@@ -16,7 +16,7 @@ export type DayWeather = {
 };
 
 /** A piece the advisor suggests packing/buying because the wardrobe had
- * nothing suitable for that slot — not a real owned item. */
+ * nothing suitable for that slot, not a real owned item. */
 export type SuggestedItem = {
   category: string;
   name: string;
@@ -45,7 +45,7 @@ export type TravelAdvice = {
   days: TravelDay[];
 };
 
-/** Today, from local date parts — not `toISOString()`, which converts to
+/** Today, from local date parts, not `toISOString()`, which converts to
  * UTC first and can shift the date back a day near local midnight. */
 function localToday(): string {
   const d = new Date();
@@ -64,9 +64,7 @@ export async function fetchTravelAdvice(
     destination,
     start_date: startDate,
     end_date: endDate,
-    // The backend may run in a different timezone (e.g. UTC on Vercel) than
-    // the browser — send our own notion of "today" so "how many days
-    // ahead" is judged from the user's calendar day, not the server's.
+    
     client_today: localToday(),
   });
   return apiRequest<TravelAdvice>(`/travel/advisor?${params.toString()}`);

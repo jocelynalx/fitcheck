@@ -1,4 +1,4 @@
-"""Body model creation — a personalised AI "styling double".
+"""Body model creation 
 
 From a full-body photo plus height + gender we render a clean, full-length fit
 model of the same person, used in try-ons to approximate their proportions
@@ -26,7 +26,7 @@ log = logging.getLogger("fitcheck.bodymodel")
 OPENAI_EDITS_URL = "https://api.openai.com/v1/images/edits"
 OPENAI_GENERATIONS_URL = "https://api.openai.com/v1/images/generations"
 GPT_IMAGE_MODEL = "gpt-image-2"
-_SIZE = "1024x1536"  # tall portrait — a full-length standing figure
+_SIZE = "1024x1536"  # tall portrait, a full-length standing figure
 
 _TIMEOUT = httpx.Timeout(180.0, connect=15.0)
 _MAX_ATTEMPTS = 2  # one automatic retry, so a transient hiccup isn't fatal
@@ -60,7 +60,7 @@ def normalize_gender(gender: str | None) -> str:
 # ----------------------------------------------------------------- prompts ---
 
 # Prompts are deliberately phrased so the figure is unambiguously, modestly
-# CLOTHED — a fully-dressed apparel display, not a bare body — otherwise the
+# CLOTHED (a fully-dressed apparel display, not a bare body) otherwise the
 # image model's output moderation rejects a full-length figure as unsafe.
 _FIT_MODEL_PROMPT = (
     "You are a fashion fit-modeling tool. From the full-body photo provided, "
@@ -86,7 +86,7 @@ _FIT_MODEL_PROMPT = (
 )
 
 # Filled into {gender_clause} above. Neutral stays empty so we never assert a
-# gender the user didn't give — the photo carries the real build either way.
+# gender the user didn't give.
 _GENDER_CLAUSE = {
     "male": " and has a male build",
     "female": " and has a female build",
@@ -173,7 +173,7 @@ async def _generate_mannequin(gender: str) -> bytes:
     return _b64_from(response)
 
 
-# Mannequins are NOT generated at request time — they are pre-seeded once by
+# Mannequins are NOT generated at request time. They are pre-seeded once by
 # `seed_assets.py` (which calls `_generate_mannequin` above). The mannequin
 # endpoint only reads the cache, so no user ever triggers a generation.
 
@@ -193,8 +193,7 @@ async def _run_fit_model(
             original = await sb.download_bytes(original_url)
             original_png = await asyncio.to_thread(to_png, original)
             generated = await _generate_fit_model(original_png, height, gender)
-            # The generation succeeded — make the save itself resilient too, so a
-            # blip uploading the finished image doesn't throw away the result.
+            
             url = await sb.upload_image(
                 token, "body-models", generated, "image/png", folder=user_id
             )
@@ -232,8 +231,8 @@ def _final_message(exc: Exception | None) -> str:
     if isinstance(exc, BodyModelError):
         return _friendly_error(exc)
     if isinstance(exc, sb.AuthError):
-        return "Couldn't save your model — please retry."
-    return "Couldn't create your model — please retry."
+        return "Couldn't save your model. Please retry."
+    return "Couldn't create your model. Please retry."
 
 
 async def _fail(token: str, model_id: str, message: str) -> None:
@@ -248,10 +247,10 @@ async def _fail(token: str, model_id: str, message: str) -> None:
 def _friendly_error(exc: BodyModelError) -> str:
     text = str(exc).lower()
     if "unreachable" in text or "timeout" in text or "timed out" in text:
-        return "The image service timed out — please retry."
+        return "The image service timed out. Please retry."
     if "safety" in text or "rejected" in text or "moderation" in text:
-        return "That photo was rejected — try a clearer full-body photo."
-    return "Couldn't create your model — please retry."
+        return "That photo was rejected. Try a clearer full-body photo."
+    return "Couldn't create your model. Please retry."
 
 
 def _schedule(coro_factory, token: str, key: str) -> None:
@@ -265,7 +264,7 @@ def _schedule(coro_factory, token: str, key: str) -> None:
             await asyncio.wait_for(coro_factory(), timeout=_ITEM_TIMEOUT)
         except asyncio.TimeoutError:
             log.error("Body model %s timed out", key)
-            await _fail(token, key, "The image service timed out — please retry.")
+            await _fail(token, key, "The image service timed out. Please retry.")
         finally:
             _active.discard(key)
 
@@ -295,5 +294,5 @@ async def sweep_stale() -> int:
     cutoff = (datetime.now(timezone.utc) - timedelta(seconds=_ITEM_TIMEOUT)).isoformat()
     rows = await sb.list_stale_processing(token, "body_models", cutoff)
     for row in rows:
-        await _fail(token, row["id"], "Interrupted — please retry.")
+        await _fail(token, row["id"], "Interrupted. Please retry.")
     return len(rows)

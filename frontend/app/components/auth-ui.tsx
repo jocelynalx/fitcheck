@@ -60,18 +60,6 @@ export function AuthBanner({
   );
 }
 
-export function OrDivider() {
-  return (
-    <div className="flex items-center">
-      <span className="h-px flex-1 bg-line" />
-      <span className="px-3 text-xs uppercase tracking-widest text-muted">
-        or
-      </span>
-      <span className="h-px flex-1 bg-line" />
-    </div>
-  );
-}
-
 export function SubmitButton({
   pending,
   children,

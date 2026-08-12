@@ -11,12 +11,6 @@ function clamp(n: number, lo: number, hi: number) {
   return Math.min(hi, Math.max(lo, n));
 }
 
-/**
- * Full-screen image viewer with zoom (buttons + scroll wheel), drag-to-pan when
- * zoomed in, reset, download and close (Escape or backdrop). Render it
- * conditionally — it manages its own enter/exit animation via `open`. The
- * zoom-bearing stage is only mounted while open, so it starts fresh each time.
- */
 export function ImageLightbox({
   open,
   src,
@@ -107,7 +101,6 @@ function LightboxStage({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, zoomBy, reset]);
 
-  // Non-passive wheel listener so we can preventDefault and zoom over the image.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -209,10 +202,7 @@ function LightboxStage({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.18 }}
-          // Drive zoom/pan through motion's own transform values (x/y/scale)
-          // rather than a `transform` string — otherwise framer-motion owns the
-          // transform property and silently ignores the inline string, so the
-          // image never actually scales.
+          
           style={{
             x: offset.x,
             y: offset.y,

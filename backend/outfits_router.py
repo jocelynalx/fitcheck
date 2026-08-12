@@ -73,7 +73,7 @@ async def generate(
             detail=f"Keep a look to {of.MAX_ITEMS} pieces or fewer.",
         )
 
-    # Resolve the user's current body model — generation needs a ready figure.
+    # Resolve the user's current body model. Generation needs a ready figure.
     try:
         model = await sb.get_latest_body_model(token, user["id"])
     except sb.AuthError as error:
@@ -142,7 +142,7 @@ async def rename(
     body: UpdateIn,
     session: tuple[dict, str] = Depends(current_session),
 ):
-    """Rename a look. Only the name is editable — the render itself is fixed."""
+    """Rename a look. Only the name is editable, the render itself is fixed."""
     _user, token = session
     name = body.name.strip()
     if not name:

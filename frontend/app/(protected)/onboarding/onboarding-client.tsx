@@ -56,7 +56,7 @@ export function OnboardingClient() {
           }
         }
       } catch {
-        // Network hiccup — let them start the wizard anyway.
+        // Network hiccup
       }
       if (active) setReady(true);
     })();
@@ -81,7 +81,7 @@ export function OnboardingClient() {
         body: JSON.stringify({ onboarding_completed: true }),
       });
     } catch {
-      // Best effort — the user can still proceed.
+      // The user can still proceed.
     }
   }
 

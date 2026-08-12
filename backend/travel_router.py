@@ -20,8 +20,6 @@ router = APIRouter(prefix="/travel", tags=["travel"])
 
 
 class SaveTripIn(BaseModel):
-    """The exact shape GET /travel/advisor returns — saved as-is so a past
-    trip stays viewable even if the wardrobe or forecast later changes."""
 
     destination: dict
     trip: dict
@@ -65,9 +63,7 @@ async def advisor(
     all_tags = sorted({tag for day in daily for tag in day["tags"]})
     pool = recommended_pool(items, all_tags)
 
-    # A sparse wardrobe can leave gaps (no matching top, no footwear, etc.).
-    # Ask for one suggestion per distinct (category, weather) gap — not per
-    # day — so a long trip with repeating weather only costs a single call.
+
     gap_keys: list[tuple[str, tuple[str, ...]]] = []
     seen_gaps: set[tuple[str, tuple[str, ...]]] = set()
     for outfit in plan:
@@ -141,7 +137,7 @@ async def save_trip(
 ):
     """Save a planned trip so it can be revisited later. Stores the full
     computed plan (not just destination + dates) since the forecast horizon
-    is short and the wardrobe changes over time — a saved trip should still
+    is short and the wardrobe changes over time. A saved trip should still
     show exactly what was recommended when it was planned."""
     user, token = session
     payload = {

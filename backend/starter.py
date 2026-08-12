@@ -1,12 +1,3 @@
-"""Starter capsule — example wardrobe pieces for the onboarding "use examples".
-
-Each aesthetic has a fixed five-piece capsule. The garment images are
-pre-generated ONCE per (aesthetic | gender-style) by the `seed_assets.py` admin
-script and cached in the shared `starter_garments` table + `starter` bucket. At
-request time the wardrobe endpoint only reads that cache and copies it into the
-user's wardrobe as ready items — no user ever triggers a generation.
-"""
-
 import asyncio
 import base64
 import logging
@@ -121,7 +112,7 @@ async def _generate_garment(descriptor: str, gender_word: str) -> bytes:
         "model": GPT_IMAGE_MODEL,
         "prompt": prompt,
         "size": "1024x1024",
-        "n": 1,  # JSON body — must be an int, not "1"
+        "n": 1,  
     }
     headers = {
         "Authorization": f"Bearer {settings.openai_api_key}",
@@ -172,7 +163,7 @@ async def ensure_capsule(
 
 # ------------------------------------------------------- runtime (read-only) ---
 # At request time the wardrobe endpoint only READS the pre-seeded cache and
-# copies it into the user's wardrobe as ready items — it never generates.
+# copies it into the user's wardrobe as ready items.
 
 
 def wardrobe_payload_from(garment: dict, user_id: str) -> dict:

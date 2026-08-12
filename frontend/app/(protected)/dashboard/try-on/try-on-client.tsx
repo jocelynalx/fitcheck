@@ -51,7 +51,6 @@ export function TryOnClient() {
 
   const modelProcessing = bodyModel?.status === "processing";
 
-  // Quiet refresh used by polling — never blanks the UI on a transient error.
   const refresh = useCallback(async () => {
     try {
       setBodyModel(await fetchBodyModel());
@@ -108,7 +107,7 @@ export function TryOnClient() {
       setSelected([]);
       setNote("");
       setNotice(null);
-      setQueued(true); // confirmation banner — the look renders on the Outfits page
+      setQueued(true); 
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't start this look.");
     } finally {
@@ -247,7 +246,7 @@ export function TryOnClient() {
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
                 maxLength={300}
-                placeholder="Styling notes (optional) — e.g. tuck the shirt in"
+                placeholder="Styling notes (optional). E.g. tuck the shirt in"
                 className="mt-3 w-full resize-none rounded-2xl border border-line bg-paper px-3 py-2.5 text-xs text-ink outline-none transition placeholder:text-muted/70 focus:border-clay"
               />
 
@@ -270,7 +269,7 @@ export function TryOnClient() {
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
                       <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    Look queued — we&apos;re styling it now.
+                    Look queued. We&apos;re styling it now.
                   </p>
                   <p className="mt-1 text-[0.7rem] leading-relaxed text-muted">
                     It renders in the background and saves to your Outfits.

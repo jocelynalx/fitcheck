@@ -1,7 +1,7 @@
 """Authentication routes"""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 import supabase_auth as sb
@@ -10,7 +10,6 @@ from config import settings
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 REFRESH_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
-PKCE_MAX_AGE = 60 * 10  # 10 minutes
 
 
 class NotAuthenticated(HTTPException):
@@ -63,11 +62,7 @@ def _set_session_cookies(response: Response, session: dict) -> None:
 
 def _clear_session_cookies(response: Response) -> None:
     domain = settings.cookie_domain or None
-    for name in (
-        settings.access_cookie_name,
-        settings.refresh_cookie_name,
-        settings.pkce_cookie_name,
-    ):
+    for name in (settings.access_cookie_name, settings.refresh_cookie_name):
         response.delete_cookie(name, path="/", domain=domain)
 
 
@@ -152,44 +147,3 @@ async def logout(request: Request):
     _clear_session_cookies(response)
     return response
 
-
-@router.get("/login/google")
-async def login_google():
-    verifier, challenge = sb.generate_pkce_pair()
-    redirect_to = f"{settings.backend_url}/auth/callback"
-    url = sb.oauth_authorize_url("google", redirect_to, challenge)
-
-    response = RedirectResponse(url, status_code=307)
-    response.set_cookie(
-        settings.pkce_cookie_name,
-        verifier,
-        max_age=PKCE_MAX_AGE,
-        httponly=True,
-        secure=settings.cookie_secure,
-        samesite=settings.cookie_samesite,
-        domain=settings.cookie_domain or None,
-        path="/",
-    )
-    return response
-
-
-@router.get("/callback")
-async def callback(request: Request, code: str | None = None, error: str | None = None):
-    login_url = f"{settings.frontend_url}/login?error=oauth"
-    if error or not code:
-        return RedirectResponse(login_url, status_code=303)
-
-    verifier = request.cookies.get(settings.pkce_cookie_name)
-    if not verifier:
-        return RedirectResponse(login_url, status_code=303)
-
-    session = await sb.exchange_code(code, verifier)
-    if not session or not session.get("access_token"):
-        return RedirectResponse(login_url, status_code=303)
-
-    response = RedirectResponse(f"{settings.frontend_url}/dashboard", status_code=303)
-    _set_session_cookies(response, session)
-    response.delete_cookie(
-        settings.pkce_cookie_name, path="/", domain=settings.cookie_domain or None
-    )
-    return response

@@ -21,7 +21,7 @@ from config import settings
 
 log = logging.getLogger("fitcheck.ai")
 
-# --- model ids (swap here if your account uses different names) -------------
+# --- model ids -------------
 GEMINI_MODEL = "gemini-3.1-flash-lite"
 GPT_IMAGE_MODEL = "gpt-image-2"
 
@@ -31,29 +31,17 @@ GEMINI_URL = (
 OPENAI_EDITS_URL = "https://api.openai.com/v1/images/edits"
 
 _GEMINI_TIMEOUT = httpx.Timeout(45.0, connect=15.0)
-# gpt-image-2 cut-out edits are genuinely slow — measured at ~50-85s for a
-# single plain garment uncontended, and detailed garments under any contention
-# run longer. The old 90s read timeout cut otherwise-valid generations off and
-# surfaced them as "Image model unreachable"; give a single call generous room
-# (lowering quality does NOT speed this model up, so a real timeout is the only
-# safe lever).
 _OPENAI_TIMEOUT = httpx.Timeout(180.0, connect=15.0)
 
 # How many photos process at once. Kept low on purpose: a single gpt-image-2
 # cut-out edit already takes ~50s, and running several at once makes each one
-# slower (they contend for the same image-API bandwidth), which is exactly what
-# pushed calls past their timeout and surfaced as "Image model unreachable". A
-# small pool means each edit gets full bandwidth and reliably finishes on the
-# first try — we trade a little throughput for far fewer failures.
+# slower.
 _MAX_CONCURRENT = 2
 _RETRIES = 2
-# Hard cap on a single item: it must reach 'ready' or 'failed' within this many
-# seconds, so a hung/slow call can never leave a card spinning forever. It must
-# comfortably exceed _RETRIES * the per-call read timeout, otherwise a retry is
-# killed mid-flight and a transient hiccup becomes a permanent failure.
+
 _ITEM_TIMEOUT = 400.0
 
-# --- taxonomy (kept in sync with the frontend constants) --------------------
+# --- (kept in sync with the frontend constants) --------------------
 CATEGORIES = ["Tops", "Bottoms", "Outerwear", "Dresses", "Footwear", "Accessories"]
 SUBCATEGORIES = {
     "Tops": ["T-Shirt", "Shirt", "Blouse", "Sweater", "Hoodie", "Tank Top", "Polo"],
@@ -66,9 +54,7 @@ SUBCATEGORIES = {
 
 
 class PipelineError(Exception):
-    """Raised when an AI step fails. `retryable` is False for permanent errors
-    (e.g. a 400/safety rejection) so we don't burn retries on them."""
-
+    """Raised when an AI step fails."""
     def __init__(self, message: str, status: int | None = None, retryable: bool = True):
         super().__init__(message)
         self.status = status
@@ -81,7 +67,7 @@ def configured() -> bool:
 
 def _describe(exc: Exception) -> str:
     """A useful one-liner for an exception. httpx timeout errors stringify to an
-    empty message, so fall back to the class name (e.g. 'ReadTimeout') — that
+    empty message, so fall back to the class name (e.g. 'ReadTimeout'). That
     blank "Image model unreachable:" log line otherwise tells us nothing."""
     return str(exc) or exc.__class__.__name__
 
@@ -229,7 +215,7 @@ async def classify(image: bytes, category_hint: str) -> dict:
 
 
 async def extract_garment(image: bytes, item_type: str) -> bytes:
-    """Pass A — redraw just the garment on a plain white background."""
+    """Pass A: redraw just the garment on a plain white background."""
     prompt = EXTRACT_PROMPT.format(item_type=item_type or "clothing item")
     files = [("image[]", ("source.png", image, "image/png"))]
     data = {
@@ -247,8 +233,6 @@ async def extract_garment(image: bytes, item_type: str) -> bytes:
     except httpx.RequestError as exc:
         raise PipelineError(f"Image model unreachable: {_describe(exc)}") from exc
     if response.status_code >= 400:
-        # 4xx (bad request, safety rejection) won't pass on retry; only retry
-        # rate limits and server-side errors.
         raise PipelineError(
             f"Image model error {response.status_code}: {response.text[:400]}",
             status=response.status_code,
@@ -265,11 +249,6 @@ async def extract_garment(image: bytes, item_type: str) -> bytes:
 
 
 def cutout_to_transparent(png: bytes) -> bytes:
-    """Pass B — drop the white/green background, despeckle, soften, trim.
-
-    Flood-fills from the image border so any white *inside* the garment is
-    preserved; only background connected to the edges becomes transparent.
-    """
     orig = Image.open(BytesIO(png)).convert("RGB")
     width, height = orig.size
     work = orig.copy()
@@ -367,8 +346,6 @@ def _map_classification(raw: dict, confirmed_category: str) -> dict:
 
 _semaphore = asyncio.Semaphore(_MAX_CONCURRENT)
 _tasks: set[asyncio.Task] = set()
-# Item ids currently being processed in THIS process, so resume/retry can't
-# schedule a second task for the same item and saturate the semaphore.
 _active: set[str] = set()
 
 
@@ -383,19 +360,18 @@ async def _safe_classify(cutout: bytes, category: str) -> dict:
 
 
 def _fail_name(error: PipelineError | None) -> str:
-    """An honest, actionable card title — not a blanket 'clearer photo'."""
     if error is None:
-        return "Couldn't process — tap retry"
+        return "Couldn't process. Tap retry"
     text = str(error).lower()
     if error.status in (400, 403) and any(
         w in text for w in ("safety", "moderation", "rejected", "policy")
     ):
-        return "Image rejected — try a different photo"
+        return "Image rejected. Try a different photo"
     if error.status == 429:
-        return "Busy right now — tap retry"
+        return "Busy right now. Tap retry"
     if "unreachable" in text or "timed out" in text or "timeout" in text:
-        return "Timed out — tap retry"
-    return "Couldn't process — tap retry"
+        return "Timed out. Tap retry"
+    return "Couldn't process. Tap retry"
 
 
 async def _process_one(
@@ -453,7 +429,7 @@ async def _guarded(token, user_id, item_id, original_url, category) -> None:
                 )
             except asyncio.TimeoutError:
                 log.error("AI item %s timed out after %ss", item_id, _ITEM_TIMEOUT)
-                await _mark_failed(token, item_id, "Timed out — tap retry")
+                await _mark_failed(token, item_id, "Timed out. Tap retry")
     finally:
         _active.discard(item_id)
 

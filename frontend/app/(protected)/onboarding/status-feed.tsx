@@ -8,7 +8,7 @@ export type FeedEvent = {
   state: "active" | "done" | "error";
 };
 
-/** A live stream of processing events — used while the body model generates. */
+/** A live stream of processing events, used while the body model generates. */
 export function StatusFeed({ events }: { events: FeedEvent[] }) {
   if (events.length === 0) return null;
   return (

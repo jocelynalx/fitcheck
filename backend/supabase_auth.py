@@ -1,14 +1,10 @@
 """Thin async wrapper around Supabase's GoTrue auth REST API.
 
 The backend is the only component that holds Supabase credentials and talks to
-GoTrue. It exchanges email/password and Google OAuth for tokens, which the
-router then stores in httpOnly cookies. Tokens never reach the browser's JS.
+GoTrue. It exchanges email/password for tokens, which the router then stores
+in httpOnly cookies. Tokens never reach the browser's JS.
 """
 
-import base64
-import hashlib
-import secrets
-from urllib.parse import urlencode
 from uuid import uuid4
 
 import httpx
@@ -123,44 +119,6 @@ async def sign_out(access_token: str) -> None:
             await client.post(f"{_base_url()}/logout", headers=_headers(access_token))
     except httpx.RequestError:
         pass
-
-
-async def exchange_code(auth_code: str, code_verifier: str) -> dict | None:
-    """Exchange an OAuth PKCE authorization code for a session."""
-    try:
-        async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
-            response = await client.post(
-                f"{_base_url()}/token",
-                params={"grant_type": "pkce"},
-                headers=_headers(),
-                json={"auth_code": auth_code, "code_verifier": code_verifier},
-            )
-    except httpx.RequestError:
-        return None
-    if response.status_code >= 400:
-        return None
-    return response.json()
-
-
-def generate_pkce_pair() -> tuple[str, str]:
-    """Return (code_verifier, code_challenge) for an S256 PKCE flow."""
-    verifier = secrets.token_urlsafe(64)
-    digest = hashlib.sha256(verifier.encode("ascii")).digest()
-    challenge = base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
-    return verifier, challenge
-
-
-def oauth_authorize_url(provider: str, redirect_to: str, code_challenge: str) -> str:
-    query = urlencode(
-        {
-            "provider": provider,
-            "redirect_to": redirect_to,
-            "code_challenge": code_challenge,
-            "code_challenge_method": "s256",
-        }
-    )
-    return f"{_base_url()}/authorize?{query}"
-
 
 
 # Beyond auth, the backend reads and writes the user's own rows through

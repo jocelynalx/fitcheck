@@ -69,7 +69,7 @@ async def get_model(session: tuple[dict, str] = Depends(current_session)):
 async def update_details(
     body: DetailsIn, session: tuple[dict, str] = Depends(current_session)
 ):
-    """Edit the height / body type of the current model in place — no
+    """Edit the height / body type of the current model in place, no
     regeneration. For a mannequin, switching body type also swaps to that
     gender's cached mannequin image so the figure matches. The values are
     mirrored to `user_preferences` so future try-ons and generations reuse them."""
@@ -105,7 +105,7 @@ async def update_details(
             if not cached or not cached.get("image_url"):
                 raise HTTPException(
                     status_code=503,
-                    detail="That mannequin isn't ready yet — please try again shortly.",
+                    detail="That mannequin isn't ready yet. Please try again shortly.",
                 )
             patch["generated_image_url"] = cached["image_url"]
 
@@ -187,7 +187,7 @@ async def mannequin(
     body: MannequinIn, session: tuple[dict, str] = Depends(current_session)
 ):
     """Use a pre-seeded gender mannequin instead of a personal photo. This only
-    reads the shared cache (seeded by `seed_assets.py`) — it never generates —
+    reads the shared cache (seeded by `seed_assets.py`) (it never generates)
     so the user gets a ready model instantly."""
     user, token = session
     gender = bm.normalize_gender(body.gender)

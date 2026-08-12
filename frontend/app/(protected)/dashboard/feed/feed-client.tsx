@@ -816,7 +816,7 @@ function EmptyFeed({ onNewPost }: { onNewPost: () => void }) {
         </svg>
       </span>
       <p className="mt-4 max-w-xs text-sm text-muted">
-        No posts yet. Share a look or a find to get the feed started.
+        No post yet. Share a look or a find to get the feed started.
       </p>
       <button
         type="button"

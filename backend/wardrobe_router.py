@@ -19,8 +19,6 @@ from auth_router import current_session
 
 router = APIRouter(prefix="/wardrobe", tags=["wardrobe"])
 
-# Most photos a single upload batch can carry (a per-request guard, not a
-# per-account cap — the wardrobe itself is unlimited and free).
 MAX_BATCH = 10
 # A 'processing' item older than this is treated as stale and re-queued.
 RESUME_STALE_SECONDS = 180
@@ -57,7 +55,6 @@ class WardrobeItemIn(BaseModel):
 
 
 class WardrobeItemUpdate(BaseModel):
-    """A patch — every field optional. Used for rename, recolor, mark-worn, etc."""
 
     name: str | None = None
     category: str | None = None
@@ -363,7 +360,7 @@ async def add_starter_capsule(
     """Copy a pre-seeded starter capsule into the wardrobe as ready items.
 
     This only READS the shared `starter_garments` cache (seeded once by
-    `seed_assets.py`) and copies it — no generation happens here, so the items
+    `seed_assets.py`) and copies it. No generation happens here, so the items
     are ready instantly. Used by the onboarding "Use example pieces" option."""
     user, token = session
 
